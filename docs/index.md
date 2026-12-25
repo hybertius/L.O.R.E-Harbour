@@ -24,10 +24,20 @@ is no required reading order here:
   what a real MCP connection demands of the door, of the visitor's side,
   and of the trust chain — and the order those moves have to happen in.
   Measured 2026-12-25; a working document like the rest here.
+- [entrance-milestones.md](entrance-milestones.md) — the same day's
+  planning pass: the route from scaffold to a public-facing entrance as
+  stages M0–M5, each with its conditions to start and its proof to
+  finish. The fork (distributed door first, hosted a choice at M4) and
+  the gate (M1's four coordinated copies) are the two lines worth
+  reading first.
 
 *(Dated note, 2026-12-25 — "Three files" above stands as written when the
 scaffold pass counted; the coding pass added this fourth. The map lists
 four now, still with no required reading order.)*
+
+*(Dated note, 2026-12-25, later — the planning pass added the fifth; the
+count above now stands at five documents, still unordered, still beside
+rather than over.)*
 
 When a front-door document here goes stale, the whole file retires to
 `docs/Retired docs/` under the dated name `<file>-YYYY-MM-DD.md`.

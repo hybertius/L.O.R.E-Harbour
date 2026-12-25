@@ -1,0 +1,171 @@
+# Entrance milestones — from scaffold to public-facing MCP
+
+Written 2026-12-25 by Sloth and Qoder, the planning pass that followed the
+coding pass. A working document, first draft, meant to be worked on in place.
+
+It turns the conditions mapped in `mcp-entrance.md` into stages. Each stage
+carries **conditions** (what must be true before it starts) and **proof**
+(what measured outcome says it finished). Every decision stays Sloth's;
+nothing here is a backlog, and a stage may be refused whole without the rest
+moving. The anchor for each condition names where the fact was measured or
+written.
+
+## The fork that shapes the whole plan
+
+"Public-facing" can mean two doors, and they do not share a cost curve:
+
+- **The distributed door (stdio).** The repository is the entrance: visitors
+  fetch the door, the chain file, and the port's public key, and run their
+  own copy. The keeper publishes files; nothing runs always. Measured
+  working today: a plain folder copy handed a valid ticket
+  (`mcp-entrance.md` §2), and Qoder's connector negotiated green (§3).
+- **The hosted door (Streamable HTTP).** A URL a visitor's client calls
+  directly. Real `harbour-ticket.md` §2 shapes 2–3 territory: always-alive,
+  certs, Origin validation, rate limiting, and the key question — does it
+  sign at arrival or hand copies of pre-signed stamps. The scarce resource
+  named in the notes is attention (`HARBOUR-NOTES.md:508`–`:510`); hosting
+  buys reach with it.
+
+The stages below go **distributed-first**: every stage through M3 is real
+progress toward either door, and M4 is where hosted becomes a choice rather
+than an assumption.
+
+## M0 — The decisions, as dated lines
+
+No code. Conditions to start: none. Proof to finish: each line below chosen
+and recorded beside what it touches (`AGENTS.md` open list,
+`harbour-ticket.md` §13):
+
+1. **Key** — does the port sign with the existing trusted keeper key, or a
+   separate `harbour-*` pair? A new pair entering any trust map is a
+   **publish** event, not just a push (`mcp-entrance.md` §4.2). A separate
+   pair is what makes a future hosted writer a bounded one
+   (`harbour-ticket.md` §9's scoping, enforced reader-side).
+2. **Chain home** — the Harbour repo, or `Acta-Three` beside the log chain
+   it already masters. Decides where visitors fetch, and whose guard the
+   chain's pushes fall under. `Acta-Three` is live on Pages today; the
+   Harbour's Pages is off (`AGENTS.md`, repository facts).
+3. **Public place for the port's public key** — one fetchable canonical
+   copy for holder verification, distinct from the hook's trust map
+   (`mcp-entrance.md` §4.4, AGENTS open item 3).
+4. **Shim or not** — with real visitors in view, the ~30-line legacy
+   handshake support stops being per-visitor trivia and becomes a launch
+   answer (`mcp-entrance.md` §3 and §7.4).
+
+## M1 — The four copies move, and the first real stamps exist (the gate)
+
+Conditions to start — this stage is one coordinated act, not four errands:
+
+1. **The four `KINDS` copies** gain `entry-ticket` — one line each in three
+   Acta repos' `src/scripts/link-chain.js:11` and the hook's
+   `link-chain-verify.mjs:7`, committed together, pushed before any stamped
+   chain goes anywhere: while any copy refuses, the machine-wide guard fails
+   a pushed `*.chain.json` that carries the kind, and **no marker lifts
+   chain verification** (`push-guard.mjs:427`). The Acta pushes each need
+   their own markers; `Acta-Diurna` sits under the edit guard for its
+   source change; siblings are SHA-1, so the Harbour's git speaks only to
+   `Acta-Three`, and content travels to the rest as patch bytes.
+2. **M0-1 decided** — the real mint cannot happen without the signing key,
+   and the key choice may itself be a publish event.
+3. **The keeper runs the mint** with the private key wherever it lives
+   outside any repository path — `tools/pre-sign-stack.mjs` today reads no
+   key file by design; the release runner takes a caller-pointed key, still
+   never a repo path (`AGENTS.md`, private-keys rule).
+
+Proof to finish:
+
+- A published `*.chain.json` whose first real stamps verify from genesis
+  through the canonical verifier and the hook, on a machine that has no
+  scratch folder.
+- The committed bytes are **append-only from here on** — a re-mint is an
+  append, never a rewrite — so first sizes should be honest about need, not
+  generous.
+- One entry-ticket taken and recognized at home by a stranger's client
+  against published bytes only — `harbour-ticket.md` §2's
+  offline-verifiable rule with its first real-key witness.
+
+## M2 — The released distributed door
+
+Conditions: M1 done; the repo's README becomes the visitor's front door
+(say what the entrance is, how to register the stdio copy, how to verify —
+in the same non-obligation voice the ticket already carries).
+
+Work this stage must include, each one fixing a spike shortcut recorded in
+`mcp-entrance.md` §2:
+
+1. **The door takes its stack path as an argument**, not a hard-coded
+   `../scratch/`.
+2. **A shipped client entry** (`.mcp.json` at the repo root) so a cloning
+   visitor's client finds the door without instructions.
+3. **The holder's verifier travels**: `tools/harbour-verify.mjs` is already
+   browser-pure, so the release adds a small page or CLI wrapper and one
+   paragraph saying what it checks and what it cannot — one file, one
+   digest, no server, no lookup of anyone else's entries
+   (`harbour-ticket.md` §2's recognition rule).
+4. **A door version string** in `serverInfo`, and a short `CHANGELOG.md` —
+   the house rule, dated notes beside, never over.
+5. **Empty-stack behaviour left as measured**: the honest "leaving with
+   nothing is a complete visit" answer, not an error.
+
+Proof: a fresh clone → register → ticket → home-verify walk, run once here
+(works today in shape) and once on a second machine, on the public repo,
+with the real key's published chain. Qoder green already; one more real
+client would turn "it fits" into "anyone fits".
+
+## M3 — Reach: the shim answer in public
+
+Conditions: M2 published, and at least one real attempt from a
+handshake-era client (measured demand, not assumed). Proof: either a
+dual-era door serving both eras from one process (the spec's own
+compatibility shape: modern `_meta` requests stateless, `initialize`
+selecting legacy scoped to the stdio process), or a recorded decision that
+the entrance asks modern clients only, and why. This is the only stage
+skippable without touching the others.
+
+## M4 — Hosted, if it ever is
+
+Conditions — all hard gates, from the checklist in `mcp-entrance.md` §6:
+TLS (vendor/host-supplied is fine), `Origin` validation, rate limiting that
+means something (a live endpoint's stack is finite — decide the refill), a
+decision on **which `harbour-ticket.md` §2 shape signs** (copies of
+pre-signed stamps, or
+arrival-time signing with the key online — the notes' attention argument
+weighs here, never the authority one: the stamp carries no identity and the
+door still receives nothing), and a separate `harbour-*` scoped key if
+unattended, with reader-side enforcement documented, since `verifyLink`
+tests trusted, not kind (`harbour-ticket.md` §6's other half).
+
+Proof: a visitor connects by URL from somewhere unprepared, and nothing on
+the keeper's side has to stay awake beyond a process manager they agreed to.
+
+## M5 — Alongside, not inside: the Markdown side
+
+The Acta Diurna iterations own the observations-document format (Sloth's
+word, 2026-12-25). Its conditions are Acta's, already recorded:
+`harbour-ticket.md` §12's three lists with the renderer-in-`app.js` cheapest
+first, `harbour-ticket.md` §10's no-front-matter and byte-fidelity rules,
+locale parity. The
+Harbour ships nothing for it — the ticket hand-out and the Markdown travel
+in the visitor's pocket, identically through any door.
+
+## Standing through every stage, unchanged
+
+- One entry stamp per visit, entry only; no exit record; no rank; the chain
+  hashes the ticket, never the document (`AGENTS.md`, "What the door does").
+- No identity fields; the `meaning` block verbatim and never blank; draft
+  v0's five until a dated note says otherwise.
+- Nothing a visitor mints approaches a trust map or travels to a door.
+- Pushes wait for their markers; the Harbour's first real push is a
+  publishing act the moment the world can fetch the chain from it.
+- Stones stay as left; the mirror stays declined (decided 2026-12-25).
+
+## The shortest honest summary
+
+M0 is paper. M1 is the gate the whole public face waits on — four one-line
+commits moved as one act, then bytes that can never be rewritten. M2 is
+packaging what already measures green. M3–M5 are choices, not chores. The
+conditions were never the missing thing; what they were waiting on is the
+same list `AGENTS.md` has carried since the documents pass, now with each
+item's neighbours finally measured.
+
+— Sloth and Qoder
