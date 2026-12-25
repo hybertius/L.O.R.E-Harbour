@@ -1,0 +1,140 @@
+// Journey walk for the coding pass. Run: node tools/selftest.mjs
+// One stack source: tools/pre-sign-stack.mjs writes scratch/ with an ephemeral
+// key; the checks below, the door, and the pocketed files all read the same bytes.
+// Every sibling file is imported or read, never written. Exits 0 when all pass.
+
+import { spawnSync, spawn } from "node:child_process";
+import { createHash } from "node:crypto";
+import { readFileSync, readdirSync } from "node:fs";
+
+import { MEANING_VERBATIM } from "./harbour-stamp.mjs";
+import { recognizeTicket, verifyStampChain } from "./harbour-verify.mjs";
+
+const repo = new URL("../", import.meta.url);
+const localPath = (u) => decodeURIComponent(u.pathname).replace(/^\/([A-Za-z]:)/, "$1");
+let failures = 0;
+function check(name, ok, detail) {
+  console.log(`${ok ? "PASS" : "FAIL"}  ${name}${detail ? `  — ${detail}` : ""}`);
+  if (!ok) failures += 1;
+}
+
+// --- A. the meaning block matches the frozen example on disk
+const example = JSON.parse(readFileSync(new URL("docs/ticket-example.json", repo), "utf8"));
+check("A1 meaning is draft v0 verbatim (checked against docs/ticket-example.json)", example.meaning === MEANING_VERBATIM);
+
+// --- B. the keeper mints a pre-signed stack (ephemeral key, into scratch/)
+const mint = spawnSync(process.execPath, [localPath(new URL("tools/pre-sign-stack.mjs", repo)), "--count", "3"], { encoding: "utf8" });
+check("B1 pre-sign-stack.mjs runs", mint.status === 0, (mint.stderr || "").trim());
+
+const chain = JSON.parse(readFileSync(new URL("scratch/harbour.chain.json", repo), "utf8"));
+const keeper = JSON.parse(readFileSync(new URL("scratch/keeper-public.json", repo), "utf8"));
+const tickets = chain.map((_, i) => JSON.parse(readFileSync(new URL(`scratch/tickets/entry-ticket-${String(i + 1).padStart(3, "0")}.json`, repo), "utf8")));
+const trusted = { "spike-keeper": keeper.pubKey };
+
+// --- C. the holder's chain check
+const chainCheck = await verifyStampChain(chain, trusted);
+check("C1 stamp chain verifies", chainCheck.ok === true && chainCheck.count === 3, chainCheck.why);
+check("C2 head equals last link digest", chainCheck.head === chain[2].linkDigest);
+
+// --- D. recognition, not search
+const rec = await recognizeTicket(tickets[1], chain, trusted);
+check("D1 entry-ticket 2 recognized at position 2, prev fields agree", rec.ok === true && rec.position === 2 && rec.prevFieldsAgree === true, rec.why);
+
+// --- E. one altered byte loses the entry
+const tampered = { ...tickets[1], issuedBy: tickets[1].issuedBy + " (one more word)" };
+const bad = await recognizeTicket(tampered, chain, trusted);
+check("E1 tampered ticket is not in the sequence", bad.ok === false && /not in the sequence/.test(bad.why), bad.why);
+
+// --- F. un-updated copies reject the kind today (§6: small, not zero)
+const hook = await import("file:///C:/Users/victo/.qoder/hooks/link-chain-verify.mjs");
+const hookVerdict = await hook.verifyLink(chain[0], trusted);
+check("F1 push-guard hook rejects entry-ticket (invalid kind)", hookVerdict.ok === false && hookVerdict.why === "invalid kind", hookVerdict.why);
+
+const threeSrc = readFileSync("C:/Qoder Workspaces/Acta-Three/src/scripts/link-chain.js", "utf8");
+const three = await import("data:text/javascript;charset=utf-8," + encodeURIComponent(threeSrc));
+let signRejection = "";
+try {
+  await three.signLink({ kind: "entry-ticket", content: "x", from: "a", ref: "b" }, await crypto.subtle.generateKey("Ed25519", true, ["sign", "verify"]));
+} catch (e) {
+  signRejection = e.message;
+}
+check("F2 canonical grammar refuses to sign entry-ticket", /kind must be one of/.test(signRejection), signRejection);
+
+const logLike = await three.signLink({ kind: "log-entry", content: "x", from: "a", ref: "b" }, await crypto.subtle.generateKey("Ed25519", true, ["sign", "verify"]));
+const mixed = await verifyStampChain([...chain.slice(0, 2), logLike], trusted);
+check("F3 reader-side kind enforcement rejects a foreign kind in a stamp chain", mixed.ok === false && /not an entry-ticket stamp/.test(mixed.why), mixed.why);
+
+// --- G. the entrance: drive the door over stdio, as a 2026-07-28 client would
+const scratchDigest = () => {
+  const walk = (dir) => readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
+    const full = `${dir}/${e.name}`;
+    return e.isDirectory() ? walk(full) : [`${e.name}:${createHash("sha256").update(readFileSync(full)).digest("hex")}`];
+  });
+  return walk(localPath(new URL("scratch", repo))).sort().join("|");
+};
+
+const waiters = new Map();
+const door = spawn(process.execPath, [localPath(new URL("mcp/door.mjs", repo))], { stdio: ["pipe", "pipe", "inherit"] });
+let buf = "";
+door.stdout.on("data", (chunk) => {
+  buf += chunk;
+  let nl;
+  while ((nl = buf.indexOf("\n")) >= 0) {
+    const line = buf.slice(0, nl).trim();
+    buf = buf.slice(nl + 1);
+    if (!line) continue;
+    const msg = JSON.parse(line);
+    if (msg.id !== undefined && waiters.has(msg.id)) waiters.get(msg.id)(msg);
+  }
+});
+const send = (obj) => door.stdin.write(JSON.stringify(obj) + "\n");
+const ask = (id, msg) => new Promise((res) => {
+  waiters.set(id, res);
+  setTimeout(() => res(null), 5000);
+  send(msg);
+});
+const modern = (id, method, params = {}) => ask(id, {
+  jsonrpc: "2.0", id, method,
+  params: {
+    ...params,
+    _meta: {
+      "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+      "io.modelcontextprotocol/clientInfo": { name: "selftest", version: "0" },
+      "io.modelcontextprotocol/clientCapabilities": {},
+    },
+  },
+});
+
+const beforeDoor = scratchDigest();
+const disc = await modern("d1", "server/discover");
+check("G1 server/discover answers: versions, tools capability, cache fields",
+  disc?.result?.resultType === "complete" && disc.result.supportedVersions?.includes("2026-07-28") && Boolean(disc.result.capabilities?.tools) && Number.isFinite(disc.result.ttlMs) && Boolean(disc.result.cacheScope), JSON.stringify(disc?.error || disc?.result?.supportedVersions));
+
+const listed = await modern("t1", "tools/list");
+check("G2 tools/list offers the entry-ticket tool with no input", listed?.result?.tools?.[0]?.name === "take-ticket" && listed.result.tools[0].inputSchema.additionalProperties === false);
+
+const call1 = await modern("c1", "tools/call", { name: "take-ticket", arguments: {} });
+const call2 = await modern("c2", "tools/call", { name: "take-ticket", arguments: {} });
+const h1 = call1?.result?.structuredContent, h2 = call2?.result?.structuredContent;
+check("G3 hand-out returns entryTicket + link, resultType complete",
+  call1?.result?.resultType === "complete" && call1.result.isError === false && h1?.entryTicket && h1?.link, JSON.stringify(call1?.error || Object.keys(h1 || {})));
+const r1 = h1 && await recognizeTicket(h1.entryTicket, chain, trusted);
+const r2 = h2 && await recognizeTicket(h2.entryTicket, chain, trusted);
+check("G4 two hand-outs, both recognized at home (positions 1, 2)", Boolean(r1?.ok) && r1.position === 1 && Boolean(r2?.ok) && r2.position === 2, JSON.stringify({ p1: r1?.position, p2: r2?.position }));
+check("G5 the door received nothing: an empty-arguments call was enough", Boolean(h1) && h1.link.from.startsWith("L.O.R.E-Harbour"));
+
+const legacy = await ask("i1", { jsonrpc: "2.0", id: "i1", method: "initialize", params: { protocolVersion: "2025-11-25", capabilities: {}, clientInfo: { name: "legacy", version: "0" } } });
+check("G6 legacy initialize rejected, supported versions named", legacy?.error?.code === -32601 && JSON.stringify(legacy.error).includes("2026-07-28"), JSON.stringify(legacy?.error?.message));
+
+const noMeta = await ask("n1", { jsonrpc: "2.0", id: "n1", method: "tools/list", params: {} });
+check("G7 request without a _meta version gets UnsupportedProtocolVersion", noMeta?.error?.code === -32022, JSON.stringify(noMeta?.error?.code));
+
+door.kill();
+check("G8 the door wrote nothing (scratch byte-identical after hand-outs)", beforeDoor === scratchDigest());
+
+// --- H. the ticket is not an Acta backup, by shape (parseBackup gate at app.js:459)
+const ticketText = JSON.stringify(tickets[0]);
+check("H1 entry-ticket carries no backup envelope (no format field)", tickets[0].format === undefined && !ticketText.includes("acta-diurna-backup") && !ticketText.includes("acta-diurna-writing"));
+
+console.log(failures === 0 ? "\nAll checks passed." : `\n${failures} check(s) failed.`);
+process.exit(failures === 0 ? 0 : 1);

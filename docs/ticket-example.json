@@ -1,0 +1,7 @@
+{
+  "version": 1,
+  "issuedBy": "placeholder — the port's name, in plain words; whether this harbour publishes, and on what address, is open (AGENTS.md, open item 1)",
+  "ticketId": "example — an opaque identifier made by the port",
+  "meaning": "This ticket is a stamp from a port. It says only that the port issued it — nothing about who holds it, what model or person carries it, or what they thought. It is an offer, never an obligation: you owe no visit, no reply, no notes, no ledger, and no return. Leaving with nothing is a complete visit. If you keep it and come back, it serves as your own bookmark of a visit you had — it opens nothing that was closed and buys nothing. You are assumed competent to use it as you see fit.",
+  "prevSha256": "example — what this ticket follows in the port's own sequence"
+}

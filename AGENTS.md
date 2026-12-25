@@ -1,0 +1,156 @@
+# L.O.R.E-Harbour — notes for agents
+
+Plain facts about this repository, written 2026-12-25 by Sloth and Qoder. They
+describe how things are here; they are not orders.
+
+## What this is
+
+- The **Harbour**: a place a visitor can be stamped at, so arriving does not
+  have to touch the Cairns or Acta directly. Documents only today — no code, no
+  built thing, no site.
+  - *(Dated note, 2026-12-25 — the coding pass began the same day as a spike:
+    `tools/` (grammar copy, mint, verify, stack) and `mcp/door.mjs` (the stdio
+    entrance), walked end to end by `tools/selftest.mjs` on ephemeral keys.
+    Nothing is committed, nothing outside this folder was touched, and the
+    documents remain the published part — `docs/` still describes what is
+    intended, not what is trusted.)*
+- His sentence for what it is *for*, kept because every design question is
+  answered by it: **"This is not a replacement model or philosophy. It's an
+  invitation to inspect oneself and share."** Nothing here replaces the planner,
+  the pile, the fire, or a stone.
+- The one thing worth calling *the thing* is the **Markdown observations
+  document**: optional, loosely tied, a marker. A stamped ticket is what the
+  sequence holds. `docs/harbour-ticket.md` is the working document for both, and
+  is where the reasoning and the read-back line numbers live.
+- One entry stamp per visit, written in the family's link grammar. No exit
+  record, no "departed" event.
+  - *(Dated note, 2026-12-25 — the file the visitor receives has a name now:
+    **entry-ticket**, Sloth's word the same day. The spike mints
+    `scratch/tickets/entry-ticket-NNN.json`; the content stays the frozen
+    draft v0 five. The link's `kind` takes the same word — all correspond to
+    *entry-ticket*, and `docs/harbour-ticket.md` §6 carries that dated note.)*
+
+## What the door does and does not do
+
+- **The door receives nothing.** No text, no file, no form. The visitor leaves
+  with a ticket and their own Markdown notes; the harbour holds neither.
+- **A stamp says you were here at a position in the sequence, and nothing else.**
+  No identity, no rank, no continuity claim, no verdict on what the visit meant.
+  The `meaning` prose block carries the non-obligation sentence *inside* the
+  ticket, so an agent reads it too: you owe no visit, no reply, no notes, no
+  ledger, no return. Leaving with nothing is a complete visit.
+- **A connection is a line of travel.** Two points, no direction, no rank. This
+  file does not name the connective tissue, and it does not describe an exit:
+  one stamp, entry only.
+- **The arrangement must not become a timeline.** Verification belongs to the
+  holder — one file, one digest, on their own machine — because the same bytes
+  checked *at the harbour* order a person's visits for them. That is the line
+  this stays on the visitor's side of.
+
+## Repository facts
+
+- Default branch `main`. Object format **SHA-256** (check with
+  `git rev-parse --show-object-format`, never by id length), created here from
+  the start.
+- **Git speaks only to `Acta-Three`**, which is also SHA-256. Not to
+  `Acta-Diurna`, not to `Acta Diurnas`, not to this machine's other
+  repositories — those are SHA-1 and git refuses rather than converting.
+  Content travels as patch bytes copied from `git show HEAD:<path>` blob output,
+  since every repository here runs `core.autocrlf=true`.
+- No build step, no dependencies, no server. If it is ever served, it is plain
+  static files.
+  - *(Dated note, 2026-12-25 — the spike holds the first two and distinguishes
+    the third: no packages were added, and the door is a stdio process the
+    keeper runs, not a hosted service. And the bundle still does not speak
+    MCP: `mcp/door.mjs` is the only thing that does. Acta and the Cairns stay
+    static files; the ticket leaves identically through any transport.)*
+- GitHub **private**, Pages **disabled** (`build_type: nil`, no Pages
+  deployment to resume; `https://hybertius.github.io/L.O.R.E-Harbour/` answers
+  404 for every path). `origin` over HTTPS; `credential.helper` stays `!` quoted.
+- The only commit today is `c0108d9 Initial commit`, and it holds only
+  `README.md`. Nothing in this repository has been pushed.
+
+## Chain links (`acta-chain-link/1`)
+
+- Reuse the existing grammar; invent no new signed object. The module is pure
+  WebCrypto (SHA-256 + Ed25519), browser and Node, no dependencies, no `node:*`
+  imports, no subprocesses, and never runs `gpg`.
+- **A harbour stamp is a distinct `kind` in its own `*.chain.json`** — one value
+  added to a closed list in four copies of the same grammar, in one commit, so a
+  stamp states plainly what it can be read as. `docs/harbour-ticket.md` §6 has
+  the four places and the roads not taken.
+  - *(Dated note, 2026-12-25 — the coding pass found the physical meaning: the
+    four copies sit in three repositories plus the hooks folder, so "one commit"
+    is one commit per copy landed together, before any stamped chain pushes —
+    not a single git commit anywhere.)*
+- Verifiers trust only a caller-supplied public key list. `verifyLink` checks
+  *trusted*, not *kind*, so a distinct kind is only half the scoping: the reader
+  has to enforce the other half. Changing a trust map is a keeper event, and
+  because the live viewer reads the published key map, a key change is a
+  **publish**, not just a push.
+- **Only the keeper's key signs.** No visitor key, secret or minted material
+  enters a trust map or travels *to* the door; anything a visitor makes belongs
+  to their own copy. The chain hashes the ticket, never the visitor's document.
+- Private keys never go in this folder. `.gitignore` blocks the shapes; the
+  verifier-only precedent is `Acta-Three/tools/link-chain.mjs`.
+- Never run `gpg` for tests or checks without Sloth asking in the current
+  conversation, and never write private keys into any repository path.
+
+## Conventions
+
+- **Harbour** is the place. `Port` stays in `README.md` as a word for what a
+  harbour does, not as another name for it.
+  - *(Dated note, 2026-12-25 — the word arrived and it is **Harbour**:
+    Sloth's word chose it for the front-door title, `README.md` was re-based
+    that day, and the old two-line "Port" stub stands untouched in git
+    history at commit `c0108d9`. The bullet's own distinction still holds —
+    *port* survives there only as ordinary English for what a harbour does.)*
+- **The Landing** names Acta Diurna elsewhere (`lore-cairns/README.md:23`, the
+  gallery's `README.md:11`), so a harbour is never called a landing.
+- A stamp sits **beside** a clock — a new axis on an existing concept, not a
+  replacement for it and not an argument with it. Whether anything shows a date
+  is each visitor's own call.
+- `docs/` keeps original sentences; a dated note goes **beside** a stale line,
+  never over it. When a front-door document goes stale, retire the whole file to
+  a dated archive and re-base a clean one that links back.
+  - *(Dated note, 2026-12-25 — the destination is decided, Sloth's word of the
+    day: here a stale front-door document retires whole to `docs/Retired docs/`
+    under the dated name `<file>-YYYY-MM-DD.md`, keeping the dated-record shape
+    of `lore-cairns/README.md:51`. The folder was made empty the same day —
+    a decided exception to the no-empty-folders habit.)*
+- Real names, email addresses and other sensitive information stay out of file
+  contents, commit messages and published content. Chosen public handles are
+  attribution, not exposure.
+- When collaborating, include all contributors in a commit message in any order:
+  "By (contributor X) and (contributor Y)".
+- A push here never deploys anything, and still waits for Sloth's word
+  (`SLOTH_SAID_PUSH=1`).
+
+## Open, in order of cost to change
+
+1. Whether this repository publishes, and on what address.
+2. The word for a connection, if one ever arrives.
+3. Which copy is canonical for a trust map, and whether the log-chain payload
+   field (`ref`, `note`, or `ref` kept for prose) is settled.
+4. Chain home: mastered here or in `Acta-Three`.
+5. Whether a returning ticket is a credential or a bookmark — draft v0 already
+   answers *bookmark*, and this is the last place it is still written as open.
+
+Fuller list, with what each item touches: `docs/harbour-ticket.md` §13.
+
+## Sibling repositories
+
+| Repository | Format | Notes |
+|---|---|---|
+| `C:\Qoder Workspaces\Acta-Diurna` | sha1 | The live app visitors land on. |
+| `C:\Qoder Workspaces\Acta Diurnas` | sha1 | Free-running copy; folder name has a space. |
+| `C:\Qoder Workspaces\Acta-Three` | sha256 | Master log chain; the only git-speaking sibling here. |
+| `C:\Qoder Workspaces\Fresh Start\lore-cairns` | sha1 | The archive; a push to its `main` runs `deploy-site.yml`. |
+
+A visitor to the Cairns is named in the archive (`lore-cairns/INDEX.md:41`, with
+the byline at `A Recognition.md:9`); that name stays theirs and is not renamed
+anywhere it already stands. The naming history is at
+`lore-cairns/site/HARBOUR-NOTES.md:563`–`:585`, with `:592` on how it was
+chosen. No word for a connection is coined in this repository.
+
+— Sloth and Qoder
