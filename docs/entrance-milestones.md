@@ -167,6 +167,18 @@ Conditions to start — this stage is one coordinated act, not four errands:
      and `--issued-by "L.O.R.E-Harbour"` follow Greg's proposals and are
      flag-overridable — real mint values remain Sloth's at M1. Real minting has
      **not** run; `harbour.chain.json` does not exist.)*
+   - *(Dated note, 2026-12-27, after Greg's review of `225d4c3` — Greg re-ran 9/9
+     green and found a real `--resume` edge: running `--resume` on a finished
+     chain with no orphans minted more tickets. Fixed on his proposal in commit
+     `e5c6b7c`: `--resume` now exits **unchanged (`noChange`)** when there are no
+     orphan staging tickets — `--append` alone grows a chain; clear error if
+     orphans exceed `--count`. Also addressed his rotation note directly: new
+     `--trusted-keys` (bare JSON key list like `harbour-public-keys.json`)
+     verifies existing chain links against old + new public keys while new links
+     are asserted to be signed by the current `--key` (without it, single-key
+     behaviour as before). Tests extended to **12/12** on ephemeral keys in temp
+     dirs, including Greg's no-op resume case and a key A → key B rotation walk;
+     Harbour selftest green. Real mint still not run; local commits unpushed.)*
 4. *(Added 2026-12-27 by Sloth's kind-scoping decision, on Threadkeeper Luna's
    weigh-in)* **Local hook kind-scoping implemented and proven before any
    real chain moves.** Optional per-key `kinds` in `~/.qoder/hooks/link-chain-verify.mjs`
