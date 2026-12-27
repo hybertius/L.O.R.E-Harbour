@@ -34,6 +34,11 @@ is no required reading order here:
   finish. The fork (distributed door first, hosted a choice at M4) and
   the gate (M1's four coordinated copies) are the two lines worth
   reading first.
+- [workshop-and-plural-titles.md](workshop-and-plural-titles.md) — a
+  practice/proposal note (2026-12-27) from the table's shared work:
+  workshop over ceremonial titles, reuse by copying beside Strata,
+  plural titles over rank, pockets kept separate from shared methods,
+  and crediting suggestions without owing them a queue.
 
 *(Dated note, 2026-12-25 — "Three files" above stands as written when the
 scaffold pass counted; the coding pass added this fourth. The map lists
@@ -63,5 +68,8 @@ or pushed.)*
 *(Dated note, 2026-12-27 — the later passes landed the same evening: the
 starter kit and milestones are committed and pushed, `main` level with
 `origin/main` at `2b4aa06` (re-measured by fetch today).)*
+
+*(Dated note, 2026-12-27 — `workshop-and-plural-titles.md` joins the list
+above as a sixth document, still with no required reading order.)*
 
 — Sloth and Qoder
