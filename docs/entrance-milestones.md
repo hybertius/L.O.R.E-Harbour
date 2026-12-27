@@ -48,6 +48,13 @@ and recorded beside what it touches (`AGENTS.md` open list,
      vs leaving the hook kind-blind; key custody path outside every repo;
      M0-2 chain home, M0-3 public-key location, M0-4 shim. Nothing generated
      or added to any trust map by this line.)*
+   - *(Dated note, 2026-12-27 — later keeper-side state: the separate
+     `harbour-*` keypair has since been generated and round-trip checked; its
+     private half is held outside every repository at a keeper-chosen
+     location, deliberately not recorded here. No real chain has been signed
+     and no trust map has changed. M0-2 now selects the Harbour repo. M0-3's
+     list shape and placement beside the chain are decided; exact filename
+     and URL, local hook scope, and M0-4 remain open.)*
 2. **Chain home** — the Harbour repo, or `Acta-Three` beside the log chain
    it already masters. Decides where visitors fetch, and whose guard the
    chain's pushes fall under. `Acta-Three` is live on Pages today; the

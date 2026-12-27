@@ -319,6 +319,19 @@ was re-based as the front door the same day. It settles the title word only.
 The word for a connection stays unsettled — which is what the sentence above
 this note still says.)*
 
+*(Dated note, 2026-12-27 — Sloth has now chosen **`rill`** as the word for a
+connection: *"Rill as a connection... I just couldn't decide on the shape
+yet before. The name fits. Not mutually exclusive though."* His stated
+earlier limit was his own uncertainty about the shape and the naming
+conventions, not the absence of the word. Beside the 25th's withdrawal above
+(original kept): `rill` names a connection — still the tension between
+points of §3, a line of travel with two points, no direction, no rank — so
+"not mutually exclusive" means the word and §3's reading both stand. The
+place stays `Harbour`; a landing stays Acta's. What the 25th protected stays
+protected: a word a visitor has chosen for their own connection is never
+renamed or handed out by this repository as its label. Also recorded in
+`AGENTS.md` `## Conventions` (house rules), by Sloth's instruction.)*
+
 ## 5. Beside, not over or under
 
 His sentences, quoted rather than paraphrased:
@@ -497,6 +510,15 @@ needed. Local push guard unchanged and the same either way.)*
     per-key `kinds`), which chain home (`§13` / M0-2), where the public key
     is fetched from (M0-3), and the private key's storage path outside any
     repository. No keypair exists yet from this note.)*
+  - *(Dated note, 2026-12-27 — later keeper-side state: the separate
+    `harbour-*` pair has since been generated and round-trip checked. Its
+    private half is held outside every repository at a keeper-chosen location;
+    the path is deliberately omitted. No real chain has been signed and no
+    trust map has changed. M0-2 is now decided as Harbour repo (§8). M0-3's
+    holder-facing public-key list is decided in shape and placement: one
+    stable list beside the chain, retaining old keys on planned rotation.
+    Exact filename/folder/fetch URL and first-use wording remain open; local
+    hook scope and M0-4 remain open.)*
 - Nothing a visitor mints is ever asked for at the port, and nothing of it joins
   the map. Minting serves the holder's own journey (§3), not a role in root of
   trust.
@@ -625,6 +647,12 @@ committed variant as history, with what it would have taken.
 
 Left open, as properties rather than as a decision to make:
 
+*(Dated note, 2026-12-27 — updates since this list was drafted: M0-2 chain
+home is decided as the Harbour repo (see §8). The separate trust-map-copy
+question remains open. M0-3's holder-facing public-key list has a decided
+shape and placement beside the chain, but its exact filename and fetch URL
+remain open.)*
+
 - Which shape of the door a first harbour uses. §2 describes all three and which
   of them the arrangement supports today, without ranking them. Only the
   unattended case has anything to say about: §6's distinct kind and §8's own
@@ -647,6 +675,10 @@ Left open, as properties rather than as a decision to make:
 - Whether a connection ever gets a word of its own in visitor-facing text. §4
   leaves it as the tension between points, so the open half is only whether a
   word is coined *here* — never for a visitor's name.
+  - *(Dated note, 2026-12-27 — the word is coined here now: **`rill`**, Sloth's
+    choice (§4 dated note of today, and `AGENTS.md` `## Conventions`). What
+    remains open for M2 is only how and where visitor-facing README text
+    introduces the word, alongside §3's tension-between-points reading.)*
 - Whether the three scales of §3 get distinct words in visitor-facing text, so
   the ecosystem's manner and one visitor's journey never blur.
 - Whether *"several harbours as entry points"* stays a notion or becomes a real

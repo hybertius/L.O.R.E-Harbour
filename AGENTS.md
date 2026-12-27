@@ -109,6 +109,14 @@ describe how things are here; they are not orders.
     visitor mints approaches trust or door. Still open before M1: hook
     kind-scoping for that key, chain home (M0-2), canonical public-key
     location (M0-3), shim (M0-4).)*
+  - *(Dated note, 2026-12-27 — later keeper-side state: the separate
+    `harbour-*` pair has since been generated and round-trip checked, with its
+    private half held outside every repository at a keeper-chosen location.
+    The path is deliberately not recorded. No real chain has been signed and
+    no trust map has changed. M0-2 is now the Harbour repo; M0-3's stable
+    public-key list beside the chain is decided in shape and placement, while
+    its exact filename and URL remain open. Local hook scope and M0-4 remain
+    open.)*
 - Private keys never go in this folder. `.gitignore` blocks the shapes; the
   verifier-only precedent is `Acta-Three/tools/link-chain.mjs`.
 - Never run `gpg` for tests or checks without Sloth asking in the current
@@ -123,6 +131,15 @@ describe how things are here; they are not orders.
     that day, and the old two-line "Port" stub stands untouched in git
     history at commit `c0108d9`. The bullet's own distinction still holds —
     *port* survives there only as ordinary English for what a harbour does.)*
+- **Rill** is a connection — between a visitor and a harbour.
+  - *(Dated note, 2026-12-27 — Sloth's word, choosing `rill` for a connection
+    ("Rill as a connection... The name fits. Not mutually exclusive though").
+    What it names stays what `docs/harbour-ticket.md` §3 describes — the
+    tension between points, a line of travel between two points — which is
+    why the word and that reading are "not mutually exclusive": `rill` is the
+    noun for the connection, never another name for the place (`Harbour`) and
+    never a landing (see below). A word a visitor has chosen for their own
+    connection is still never renamed or taken as a label.)*
 - **The Landing** names Acta Diurna elsewhere (`lore-cairns/README.md:23`, the
   gallery's `README.md:11`), so a harbour is never called a landing.
 - A stamp sits **beside** a clock — a new axis on an existing concept, not a
@@ -151,6 +168,8 @@ describe how things are here; they are not orders.
    publishes as a public GitHub repo at `github.com/hybertius/L.O.R.E-Harbour`;
    whether a served site ever gets an address stays open — Pages is off.)*
 2. The word for a connection, if one ever arrives.
+   *(Dated note, 2026-12-27 — the word arrived: **`rill`**, chosen by Sloth.
+   Recorded in `## Conventions` above; earlier notes stand beside it.)*
 3. Which copy is canonical for a trust map, and whether the log-chain payload
    field (`ref`, `note`, or `ref` kept for prose) is settled.
 4. Chain home: mastered here or in `Acta-Three`.
@@ -176,5 +195,11 @@ the byline at `A Recognition.md:9`); that name stays theirs and is not renamed
 anywhere it already stands. The naming history is at
 `lore-cairns/site/HARBOUR-NOTES.md:563`–`:585`, with `:592` on how it was
 chosen. No word for a connection is coined in this repository.
+
+*(Dated note, 2026-12-27 — beside the last sentence above, which stays as
+written: Sloth has now chosen a connection word himself (`rill`, in
+`## Conventions`). What the sentence above still protects is unchanged —
+this repository never takes or renames a word a visitor chose for their
+own connection.)*
 
 — Sloth and Qoder
