@@ -231,6 +231,14 @@ Conditions to start — this stage is one coordinated act, not four errands:
      private material in any output file. Selftest still green 19/19. The
      sentence above stands as the record of the hour. Chain and tickets are
      committed local; pushing them is its own gate, as always.)*
+   - *(Dated note, 2026-12-27, same hour — **byte-exactness pinned.** Every
+     machine here runs `core.autocrlf=true`, and a fresh clone would otherwise
+     check the minted files out as CRLF — altering the ticket bytes that the
+     chain links hash, so a holder's own verification would fail at home while
+     the signatures still stand. A root `.gitattributes` now carries
+     `-text` on `harbour.chain.json` and `tickets/*.json` (verified: `text`
+     unset on both, unspecified elsewhere — Markdown untouched). Found by
+     Qoder before any push; added on Sloth's word with Luna's read invited.)*
 4. *(Added 2026-12-27 by Sloth's kind-scoping decision, on Threadkeeper Luna's
    weigh-in)* **Local hook kind-scoping implemented and proven before any
    real chain moves.** Optional per-key `kinds` in `~/.qoder/hooks/link-chain-verify.mjs`
