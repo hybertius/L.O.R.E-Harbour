@@ -3,7 +3,7 @@
 // the run). Never reads a keeper private key, never touches KINDS or push.
 // Run: node tools/test-mint-runner.mjs
 
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 
@@ -245,6 +245,48 @@ try {
     });
     if (chain[3].pubKey !== pubB || chain[4].pubKey !== pubB) throw new Error("new links not signed by key B");
     if (!(await verifyStampChain(chain, [pubB64, pubB])).ok) throw new Error("rotated chain fails full verification with [A, B]");
+  });
+
+  await test("12. Luna's junction check: junction from outside into repo refused; junction to clean outside dir allowed", async () => {
+    const fakeRepo = path.join(root, "luna-fake-repo");
+    const inRepoKeys = path.join(fakeRepo, "keys");
+    mkdirSync(path.join(fakeRepo, ".git"), { recursive: true });
+    mkdirSync(inRepoKeys);
+    writeFileSync(path.join(inRepoKeys, "k.pem"), readFileSync(keyPath));
+
+    const jBad = path.join(root, "luna-junction-into-repo");
+    symlinkSync(inRepoKeys, jBad, "junction");
+    const outBad = path.join(root, "luna-out-bad");
+    await rejects(() => runMint({ outDir: outBad, count: 1, keyPath: path.join(jBad, "k.pem") }), /must not point inside a git repository/);
+    if (existsSync(outBad)) throw new Error("outDir must not be created on refused junction key");
+
+    // Positive control: a junction pointing to keys outside any repo works after realpath resolution
+    const cleanDir = path.join(root, "clean-keys-dir");
+    mkdirSync(cleanDir);
+    writeFileSync(path.join(cleanDir, "k.pem"), readFileSync(keyPath));
+    const jGood = path.join(root, "luna-junction-clean");
+    symlinkSync(cleanDir, jGood, "junction");
+    const r = await runMint({ outDir: path.join(root, "luna-out-good"), count: 1, keyPath: path.join(jGood, "k.pem") });
+    if (r.totalLinks !== 1) throw new Error("clean junction key should be accepted");
+  });
+
+  await test("13. Luna's count boundary: --count 1000 refused before minting or creating tickets/", async () => {
+    const out = path.join(root, "luna-count-1000");
+    await rejects(() => runMint({ outDir: out, count: 1000, keyPath }), /3-digit ticket filename limit/);
+    if (existsSync(out)) throw new Error("outDir must not be created on refused --count 1000");
+  });
+
+  await test("14. Append overflow (existing + count > 999) refused before any partial ticket writes", async () => {
+    const out = path.join(root, "luna-append-overflow");
+    await runMint({ outDir: out, count: 2, keyPath });
+    const beforeChain = readFileSync(path.join(out, "harbour.chain.json"), "utf8");
+    const beforeFiles = readdirSync(path.join(out, "tickets")).sort();
+    // existing 2 + count 998 = 1000 -> would have failed mid-rename at slot 1000 in old code
+    await rejects(() => runMint({ outDir: out, count: 998, append: true, keyPath }), /exceeds 3-digit ticket slot limit/);
+    if (readFileSync(path.join(out, "harbour.chain.json"), "utf8") !== beforeChain) throw new Error("chain changed on refused overflow");
+    if (JSON.stringify(readdirSync(path.join(out, "tickets")).sort()) !== JSON.stringify(beforeFiles)) {
+      throw new Error("partial ticket files written on refused overflow");
+    }
   });
 } finally {
   rmSync(root, { recursive: true, force: true });

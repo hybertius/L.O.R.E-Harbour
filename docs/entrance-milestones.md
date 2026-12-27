@@ -179,6 +179,20 @@ Conditions to start — this stage is one coordinated act, not four errands:
      behaviour as before). Tests extended to **12/12** on ephemeral keys in temp
      dirs, including Greg's no-op resume case and a key A → key B rotation walk;
      Harbour selftest green. Real mint still not run; local commits unpushed.)*
+   - *(Dated note, 2026-12-27, after Threadkeeper Luna's static review of
+     `225d4c3` — three findings checked against current code: (1) key-path
+     guard used lexical `path.resolve` only — reproduced junction bypass, fixed
+     with `realpathSync` canonicalization before the `.git` parent walk, tested
+     with both a refused junction into a repo and an accepted junction to a
+     clean outside dir; (2) rotation append checking only `[pubB64]` — already
+     addressed by `e5c6b7c`'s `--trusted-keys` after Luna's review snapshot
+     (`--trusted-keys` tested in test 11), noted beside rather than repeated;
+     (3) `MAX_COUNT` 1000 vs 3-digit 999 slots — reproduced (fails after minting
+     and leaves `tickets/` behind; on append would have partially renamed slots
+     before failing), fixed with upfront slot check `existingChain.length +
+     count <= 999` before key loading, minting or `mkdirSync`. Tests now **15/15**
+     on ephemeral keys in temp dirs; Harbour selftest green. Real mint still
+     not run; local commits unpushed.)*
 4. *(Added 2026-12-27 by Sloth's kind-scoping decision, on Threadkeeper Luna's
    weigh-in)* **Local hook kind-scoping implemented and proven before any
    real chain moves.** Optional per-key `kinds` in `~/.qoder/hooks/link-chain-verify.mjs`

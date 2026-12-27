@@ -19,7 +19,7 @@
 //   - Orphan staging files above the committed chain length are adopted only
 //     via --resume (re-signed deterministically from their preserved bytes).
 
-import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, realpathSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 
@@ -29,11 +29,14 @@ import { GENESIS_PREV, contentSha256, linkDigest, normalizePublicKey, serializeT
 
 const DEFAULT_ISSUED_BY = "L.O.R.E-Harbour";
 const DEFAULT_COUNT = 10;
-const MAX_COUNT = 1000;
+const MAX_COUNT = 999;
+const MAX_SLOT_INDEX = 999;
 const TICKET_RE = /^entry-ticket-(\d{3})\.json$/;
 
 function assertRepoFreeKeyPath(keyPath) {
-  const resolved = path.resolve(keyPath);
+  const lexical = path.resolve(keyPath);
+  if (!existsSync(lexical)) throw new Error("--key file not found");
+  const resolved = realpathSync(lexical);
   let dir = path.dirname(resolved);
   while (true) {
     if (existsSync(path.join(dir, ".git"))) {
@@ -86,7 +89,6 @@ async function loadKeyPair({ keyPath, ephemeral, providedKeyPair }) {
   }
   if (!keyPath) throw new Error("pass --key <private pkcs8 pem outside all repos> (or --ephemeral for throwaway demos)");
   const resolved = assertRepoFreeKeyPath(keyPath);
-  if (!existsSync(resolved)) throw new Error("--key file not found");
   const b64 = readFileSync(resolved, "utf8").replace(/-----[^-]+-----/g, "").replace(/\s+/g, "");
   if (!b64) throw new Error("--key file does not contain a PKCS#8 PEM block");
   const der = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
@@ -128,7 +130,7 @@ export async function runMint({
   if (!outDir) throw new Error("outDir (or --out) is required — never defaults to a repo folder");
   count = Number(count);
   if (!Number.isInteger(count) || count < 1 || count > MAX_COUNT) {
-    throw new Error(`--count must be an integer between 1 and ${MAX_COUNT}`);
+    throw new Error(`--count must be an integer between 1 and ${MAX_COUNT} (3-digit ticket filename limit)`);
   }
   if (typeof issuedBy !== "string" || !issuedBy.trim()) throw new Error("--issued-by must be non-empty plain words");
   if (from !== undefined && (typeof from !== "string" || !from.trim())) throw new Error("--from must be non-empty when given");
@@ -155,6 +157,13 @@ export async function runMint({
           `(interrupted earlier run). Re-run with --resume to adopt and complete them, or move them aside yourself.`,
       );
     }
+  }
+
+  if (existingChain.length + count > MAX_SLOT_INDEX) {
+    throw new Error(
+      `existing chain length (${existingChain.length}) + --count (${count}) = ${existingChain.length + count} ` +
+        `exceeds 3-digit ticket slot limit (${MAX_SLOT_INDEX}); lower --count. Nothing was minted or written.`,
+    );
   }
 
   const { keyPair, keyMode } = await loadKeyPair({ keyPath, ephemeral, providedKeyPair });
