@@ -20,6 +20,10 @@ is no required reading order here:
   (`AGENTS.md`, open item 1). §13's rule stands: a field beyond the
   five first needs a dated note beside the frozen table, so none
   appears here.
+  - *(Dated note, 2026-12-27 — the repository publishes now as a public
+    repo, so the unknown address is no longer the reason; the placeholder
+    stands because naming the port is an M0 decision — chain home and key —
+    still open.)*
 - [mcp-entrance.md](mcp-entrance.md) — the coding pass's constraint map:
   what a real MCP connection demands of the door, of the visitor's side,
   and of the trust chain — and the order those moves have to happen in.
@@ -55,5 +59,9 @@ untouched: `Port` stays there until Sloth's word.
 *(Dated note, 2026-12-25: Sloth gave the word the same day — Harbour —
 and `README.md` was re-based in the next pass. Still nothing committed
 or pushed.)*
+
+*(Dated note, 2026-12-27 — the later passes landed the same evening: the
+starter kit and milestones are committed and pushed, `main` level with
+`origin/main` at `2b4aa06` (re-measured by fetch today).)*
 
 — Sloth and Qoder

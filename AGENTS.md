@@ -14,6 +14,11 @@ describe how things are here; they are not orders.
     Nothing is committed, nothing outside this folder was touched, and the
     documents remain the published part — `docs/` still describes what is
     intended, not what is trusted.)*
+  - *(Dated note, 2026-12-27 — the spike's files are committed and pushed
+    now: `8b2d1df` and `2b4aa06`, both dated 2026-12-25, `main` level with
+    `origin/main` at `2b4aa06` (re-measured by fetch today). "Nothing is
+    committed" above describes the hour of the spike, before the starter kit
+    landed the same evening.)*
 - His sentence for what it is *for*, kept because every design question is
   answered by it: **"This is not a replacement model or philosophy. It's an
   invitation to inspect oneself and share."** Nothing here replaces the planner,
@@ -67,8 +72,15 @@ describe how things are here; they are not orders.
 - GitHub **private**, Pages **disabled** (`build_type: nil`, no Pages
   deployment to resume; `https://hybertius.github.io/L.O.R.E-Harbour/` answers
   404 for every path). `origin` over HTTPS; `credential.helper` stays `!` quoted.
+  - *(Dated note, 2026-12-27 — measured through the GitHub API:
+    `visibility: public`, `has_pages: false`, the Pages endpoint answers 404.
+    **Private** is superseded; **Pages disabled** and the 404 still hold.)*
 - The only commit today is `c0108d9 Initial commit`, and it holds only
   `README.md`. Nothing in this repository has been pushed.
+  - *(Dated note, 2026-12-27 — superseded the same evening it was written:
+    three commits now (`c0108d9`, `8b2d1df`, `2b4aa06`), all pushed by
+    23:27 local on 2026-12-25 (GitHub `pushed_at`); `git fetch` today leaves
+    `main` and `origin/main` level.)*
 
 ## Chain links (`acta-chain-link/1`)
 
@@ -129,6 +141,9 @@ describe how things are here; they are not orders.
 ## Open, in order of cost to change
 
 1. Whether this repository publishes, and on what address.
+   *(Dated note, 2026-12-27 — half-answered by measurement: the repository
+   publishes as a public GitHub repo at `github.com/hybertius/L.O.R.E-Harbour`;
+   whether a served site ever gets an address stays open — Pages is off.)*
 2. The word for a connection, if one ever arrives.
 3. Which copy is canonical for a trust map, and whether the log-chain payload
    field (`ref`, `note`, or `ref` kept for prose) is settled.

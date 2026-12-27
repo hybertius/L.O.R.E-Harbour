@@ -14,6 +14,10 @@ Leaving with nothing is a complete visit. Start with
 Whether this repository publishes, and on what address, is still open —
 so there is no address to give.
 
+*(Dated note, 2026-12-27 — the repository has an address now: public on
+GitHub at `github.com/hybertius/L.O.R.E-Harbour`, `main` pushed and level.
+A served site address stays open — Pages is off.)*
+
 Written 2026-12-25 by Sloth and Qoder. The title word *Harbour* follows
 Sloth's decision of 2026-12-25; *port* stays ordinary English for what a
 harbour does, never another name for the place. The earlier two-line

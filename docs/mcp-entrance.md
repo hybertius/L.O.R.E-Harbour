@@ -118,6 +118,10 @@ Shortfalls the probe exposed (spike-local, must be fixed before release):
      Nothing past the `c0108d9` stub is pushed yet, so the stack is still
      local-only — the first push carrying the chain file is what turns a
      public repository into a retrievable entrance.)*
+   - *(Dated note, 2026-12-27 — re-measured: `visibility: public`, Pages off,
+     `main` level with `origin/main` at `2b4aa06`, with `mcp/door.mjs` and
+     `tools/` on the repository since `8b2d1df`. The door is fetchable; the
+     chain still is not — no real stack exists until M1.)*
 
 ## 5. What "come into the Cairns via MCP" adds beyond the ticket
 
@@ -235,6 +239,11 @@ In cost order, all Sloth's:
 connection measured green through Qoder's own connector (§3), and the
 mirror was declined (§5). Items 1–3 stand, and with them the first push:
 the repository is public now, but nothing yet on it is the entrance.)*
+
+*(Dated note, 2026-12-27 — items 1–3 still stand; the last clause is
+superseded. The door code has been on the public repository since
+`8b2d1df`, pushed 2026-12-25; what stays unpublished is the chain, which
+M1 gates.)*
 
 ---
 

@@ -11,6 +11,12 @@ HEAD on 2026-12-25, and against the Cairns notes at
 `site/HARBOUR-NOTES.md` — that file lives in `lore-cairns` and stays untracked,
 so line numbers there may move.
 
+*(Dated note, 2026-12-27 — "nothing here is coded, nothing is pushed"
+describes the documents pass as written. The coding pass the same day built
+`tools/` and `mcp/door.mjs`; the starter kit and milestones are committed and
+pushed, `main` level with `origin/main` at `2b4aa06`. What stays unbuilt is
+the real chain: M1 gates it, per `entrance-milestones.md`.)*
+
 ## 1. What gets made
 
 The one thing worth calling the thing is an **optional Markdown document of
