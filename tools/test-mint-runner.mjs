@@ -272,7 +272,7 @@ try {
 
   await test("13. Luna's count boundary: --count 1000 refused before minting or creating tickets/", async () => {
     const out = path.join(root, "luna-count-1000");
-    await rejects(() => runMint({ outDir: out, count: 1000, keyPath }), /3-digit ticket filename limit/);
+    await rejects(() => runMint({ outDir: out, count: 1000, keyPath }), /3-digit ticket slot limit.*remaining capacity: 999/);
     if (existsSync(out)) throw new Error("outDir must not be created on refused --count 1000");
   });
 
@@ -282,10 +282,41 @@ try {
     const beforeChain = readFileSync(path.join(out, "harbour.chain.json"), "utf8");
     const beforeFiles = readdirSync(path.join(out, "tickets")).sort();
     // existing 2 + count 998 = 1000 -> would have failed mid-rename at slot 1000 in old code
-    await rejects(() => runMint({ outDir: out, count: 998, append: true, keyPath }), /exceeds 3-digit ticket slot limit/);
+    await rejects(() => runMint({ outDir: out, count: 998, append: true, keyPath }), /remaining capacity: 997/);
     if (readFileSync(path.join(out, "harbour.chain.json"), "utf8") !== beforeChain) throw new Error("chain changed on refused overflow");
     if (JSON.stringify(readdirSync(path.join(out, "tickets")).sort()) !== JSON.stringify(beforeFiles)) {
       throw new Error("partial ticket files written on refused overflow");
+    }
+  });
+
+  await test("15. Greg's boundary pair: fresh count 999 succeeds fully, count 1000 refused with remaining capacity reported", async () => {
+    const out999 = path.join(root, "greg-max-999");
+    const r = await runMint({ outDir: out999, count: 999, keyPath });
+    if (r.totalLinks !== 999) throw new Error("expected 999 links");
+    if (readdirSync(path.join(out999, "tickets")).filter((f) => /^entry-ticket-\d{3}\.json$/.test(f)).length !== 999) {
+      throw new Error("expected 999 ticket files");
+    }
+    if (!(await verifyStampChain(readChain(out999), [pubB64])).ok) throw new Error("999-link chain failed verify");
+
+    const out1000 = path.join(root, "greg-max-1000");
+    await rejects(() => runMint({ outDir: out1000, count: 1000, keyPath }), /remaining capacity: 999/);
+    if (existsSync(out1000)) throw new Error("nothing should be created on refused 1000");
+  });
+
+  await test("16. Greg's resume-after-rotation check: repeated --resume with B after A->B rotation is idempotent", async () => {
+    const out = path.join(root, "greg-rot-resume");
+    await runMint({ outDir: out, count: 2, keyPath });
+    const kpB = await crypto.subtle.generateKey("Ed25519", true, ["sign", "verify"]);
+    const pkcs8B = new Uint8Array(await crypto.subtle.exportKey("pkcs8", kpB.privateKey));
+    const pubB = Buffer.from(new Uint8Array(await crypto.subtle.exportKey("spki", kpB.publicKey))).toString("base64");
+    const keyBPath = path.join(keyDir, "rot-resume-B.pem");
+    writeFileSync(keyBPath, pemOfPrivate(pkcs8B));
+    await runMint({ outDir: out, count: 2, append: true, keyPath: keyBPath, trustedKeys: [pubB64, pubB] });
+    const before = readFileSync(path.join(out, "harbour.chain.json"), "utf8");
+    for (let pass = 1; pass <= 2; pass++) {
+      const r = await runMint({ outDir: out, count: 10, append: true, resume: true, keyPath: keyBPath, trustedKeys: [pubB64, pubB] });
+      if (!r.noChange || r.mintedFresh !== 0 || r.totalLinks !== 4) throw new Error(`pass ${pass}: ${JSON.stringify(r)}`);
+      if (readFileSync(path.join(out, "harbour.chain.json"), "utf8") !== before) throw new Error(`pass ${pass} modified chain`);
     }
   });
 } finally {

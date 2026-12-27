@@ -129,8 +129,13 @@ export async function runMint({
 } = {}) {
   if (!outDir) throw new Error("outDir (or --out) is required — never defaults to a repo folder");
   count = Number(count);
-  if (!Number.isInteger(count) || count < 1 || count > MAX_COUNT) {
-    throw new Error(`--count must be an integer between 1 and ${MAX_COUNT} (3-digit ticket filename limit)`);
+  if (!Number.isInteger(count) || count < 1) {
+    throw new Error("--count must be a positive integer (at least 1)");
+  }
+  if (count > MAX_COUNT) {
+    throw new Error(
+      `--count ${count} exceeds 3-digit ticket slot limit (${MAX_COUNT}); remaining capacity: ${MAX_COUNT} slot(s). Nothing was minted or written.`,
+    );
   }
   if (typeof issuedBy !== "string" || !issuedBy.trim()) throw new Error("--issued-by must be non-empty plain words");
   if (from !== undefined && (typeof from !== "string" || !from.trim())) throw new Error("--from must be non-empty when given");
@@ -160,9 +165,11 @@ export async function runMint({
   }
 
   if (existingChain.length + count > MAX_SLOT_INDEX) {
+    const remaining = Math.max(0, MAX_SLOT_INDEX - existingChain.length);
     throw new Error(
       `existing chain length (${existingChain.length}) + --count (${count}) = ${existingChain.length + count} ` +
-        `exceeds 3-digit ticket slot limit (${MAX_SLOT_INDEX}); lower --count. Nothing was minted or written.`,
+        `exceeds 3-digit ticket slot limit (${MAX_SLOT_INDEX}); remaining capacity: ${remaining} slot(s); lower --count. ` +
+        `Nothing was minted or written.`,
     );
   }
 
