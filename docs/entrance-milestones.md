@@ -41,6 +41,13 @@ and recorded beside what it touches (`AGENTS.md` open list,
    **publish** event, not just a push (`mcp-entrance.md` §4.2). A separate
    pair is what makes a future hosted writer a bounded one
    (`harbour-ticket.md` §9's scoping, enforced reader-side).
+   - *(Dated note, 2026-12-27 — **decided by Sloth: a new `harbour-*` key**
+     ("A new harbour key it is", 2026-12-27), keeper-held and used only by
+     the keeper's mint — not a visitor key. Riding neighbours still open:
+     kind-scoping this key at the local push guard (`link-chain-verify.mjs`)
+     vs leaving the hook kind-blind; key custody path outside every repo;
+     M0-2 chain home, M0-3 public-key location, M0-4 shim. Nothing generated
+     or added to any trust map by this line.)*
 2. **Chain home** — the Harbour repo, or `Acta-Three` beside the log chain
    it already masters. Decides where visitors fetch, and whose guard the
    chain's pushes fall under. `Acta-Three` is live on Pages today; the

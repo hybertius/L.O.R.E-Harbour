@@ -483,6 +483,14 @@ surface already uses it for.
   key plus a distinct kind is what makes an unattended writer a bounded one, and
   because `:133` tests trusted rather than kind, that scoping only holds if
   readers enforce it — so it is stated here rather than left to the format.
+  - *(Dated note, 2026-12-27 — Sloth decided M0-1: a separate `harbour-*`
+    keypair, keeper-held, signs Harbour stamps. Reader-side enforcement of
+    `entry-ticket` is already in `tools/harbour-verify.mjs` (`:102`).
+    Still open beside this decision: whether the *local push guard* also
+    restricts that key to `entry-ticket` (`link-chain-verify.mjs` optional
+    per-key `kinds`), which chain home (`§13` / M0-2), where the public key
+    is fetched from (M0-3), and the private key's storage path outside any
+    repository. No keypair exists yet from this note.)*
 - Nothing a visitor mints is ever asked for at the port, and nothing of it joins
   the map. Minting serves the holder's own journey (§3), not a role in root of
   trust.

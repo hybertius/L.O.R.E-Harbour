@@ -103,6 +103,12 @@ describe how things are here; they are not orders.
 - **Only the keeper's key signs.** No visitor key, secret or minted material
   enters a trust map or travels *to* the door; anything a visitor makes belongs
   to their own copy. The chain hashes the ticket, never the visitor's document.
+  - *(Dated note, 2026-12-27 — M0-1 decided by Sloth: Harbour's signing key is
+    a **new, separate `harbour-*` pair**, keeper-held (Sloth's word: "A new
+    harbour key it is"). This bullet stands: keeper key only, nothing a
+    visitor mints approaches trust or door. Still open before M1: hook
+    kind-scoping for that key, chain home (M0-2), canonical public-key
+    location (M0-3), shim (M0-4).)*
 - Private keys never go in this folder. `.gitignore` blocks the shapes; the
   verifier-only precedent is `Acta-Three/tools/link-chain.mjs`.
 - Never run `gpg` for tests or checks without Sloth asking in the current
