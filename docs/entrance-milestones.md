@@ -48,6 +48,14 @@ and recorded beside what it touches (`AGENTS.md` open list,
      vs leaving the hook kind-blind; key custody path outside every repo;
      M0-2 chain home, M0-3 public-key location, M0-4 shim. Nothing generated
      or added to any trust map by this line.)*
+   - *(Dated note, 2026-12-27, later — **kind-scoping decided by Sloth** for the
+     new `harbour-*` key at the local push guard (Sloth's words: "kind scoped"):
+     the `harbour-*` key is to be allowed to sign **`entry-ticket` only** at the
+     push gate (`link-chain-verify.mjs`), via optional per-key `kinds` while
+     plain string entries keep their current behaviour. **Decision recorded
+     only — not yet implemented or tested**: Sloth instructed that the others
+     weigh in before moving. Implementation and temporary-key tests come after
+     weigh-in and Sloth's go, still with `KINDS` untouched until M1.)*
    - *(Dated note, 2026-12-27 — later keeper-side state: the separate
      `harbour-*` keypair has since been generated and round-trip checked; its
      private half is held outside every repository at a keeper-chosen
@@ -86,9 +94,25 @@ and recorded beside what it touches (`AGENTS.md` open list,
      exact filename and URL (follows M0-2 chain home, still open), exact JSON
      field names at build time, and M2 README wording on first-use trust and
      optional local keeping. No file created by this note.)*
+   - *(Dated note, 2026-12-27, later — **exact filenames decided by Sloth**
+     ("root"): chain at `harbour.chain.json` and the canonical public-key list
+     at `harbour-public-keys.json`, **both at the repository root** beside
+     `README.md`. Once pushed to `main` their stable fetch addresses are
+     `https://raw.githubusercontent.com/hybertius/L.O.R.E-Harbour/main/harbour.chain.json`
+     and `.../harbour-public-keys.json`. This finishes M0-3's location and
+     filenames; JSON list field names and M2 README first-use wording remain
+     build/M2 details. No files created by this note.)*
 4. **Shim or not** — with real visitors in view, the ~30-line legacy
    handshake support stops being per-visitor trivia and becomes a launch
    answer (`mcp-entrance.md` §3 and §7.4).
+   - *(Dated note, 2026-12-27 — **decided by Sloth: modern-only at launch**
+     (Sloth's words: "Launch modern only"). M2 launches speaking MCP
+     `2026-07-28` only, as the door already does; no legacy handshake shim
+     ships in M2. This also closes the M0-4/M3 seam in M3's favour: **M3 stays
+     open and opens on a measured handshake-era client attempt**, per M3's
+     own conditions — skipping M3 otherwise changes nothing else. With
+     M0-1, M0-2 and M0-3 decided today, **all four M0 paper decisions are
+     now made**; Sloth instructed that the others weigh in before moving.)*
 
 ## M1 — The four copies move, and the first real stamps exist (the gate)
 

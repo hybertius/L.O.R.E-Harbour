@@ -699,6 +699,10 @@ remain open.)*
     modern-only server. Whether the entrance grows a small legacy-handshake
     shim is a decision this spike recorded and did not make. The journey does
     not wait on it: home verification needs only the files in the pocket.)*
+  - *(Dated note, 2026-12-27, later — the shim decision recorded above as
+    unmade has now been made by Sloth: **modern-only at M2 launch** ("Launch
+    modern only"), with M3's legacy-reach stage opened only on a measured
+    handshake-era client attempt. This finishes all four M0 decisions.)*
 
 ## 14. README changes this document queues, and does not make
 

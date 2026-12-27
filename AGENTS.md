@@ -100,6 +100,14 @@ describe how things are here; they are not orders.
   has to enforce the other half. Changing a trust map is a keeper event, and
   because the live viewer reads the published key map, a key change is a
   **publish**, not just a push.
+  - *(Dated note, 2026-12-27 — **decided by Sloth: kind-scoped local push guard
+    for the new `harbour-*` key** ("kind scoped"). The new key is to be trusted
+    at the local hook for `entry-ticket` only, closing the gap `verifyLink`
+    leaves by testing *trusted* rather than *kind*: implement optional per-key
+    `kinds` in `~/.qoder/hooks/link-chain-verify.mjs` (`trustedMap` and
+    `verifyLink`, with plain string values keeping today's all-kinds meaning).
+    **Recorded as a decision only — hook code and `chain-trusted-keys.json`
+    are NOT yet modified**; Sloth asked for the others' weigh-in first.)*
 - **Only the keeper's key signs.** No visitor key, secret or minted material
   enters a trust map or travels *to* the door; anything a visitor makes belongs
   to their own copy. The chain hashes the ticket, never the visitor's document.
