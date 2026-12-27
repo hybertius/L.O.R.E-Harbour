@@ -118,6 +118,16 @@ describe how things are here; they are not orders.
     **unchanged**: `KINDS` in all four canonical copies (live hook still refuses
     `entry-ticket` with `invalid kind`) and `chain-trusted-keys.json` — the scoped
     `harbour-*` public key is **not** added to the live trust map yet.)*
+  - *(Dated note, 2026-12-27, later — **strict `kinds` validation** added after Codex (Greg)
+    reproduced `["entry-ticket", "typo"]` being accepted silently. Pre-fix behaviour
+    re-measured (`ok: true`), then `trustedMap` tightened: any `kinds` name outside
+    the running `KINDS` is a config error naming label and unknown kinds. Verified
+    7/7 across a five-area defensive review (configuration, permissions, backward
+    compatibility across all three Acta repos' real chains, traceability, rollback
+    safety) on ephemeral keys in a temp dir; Harbour selftest still green. Live
+    consequence before M1: a scoped config listing `entry-ticket` fails validation
+    until M1 puts `entry-ticket` in `KINDS` — enabling the kind first, exactly as
+    Greg proposed. `KINDS` and `chain-trusted-keys.json` still unchanged.)*
 - **Only the keeper's key signs.** No visitor key, secret or minted material
   enters a trust map or travels *to* the door; anything a visitor makes belongs
   to their own copy. The chain hashes the ticket, never the visitor's document.
