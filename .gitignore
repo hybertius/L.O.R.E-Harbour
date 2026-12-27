@@ -48,3 +48,6 @@ Desktop.ini
 
 # Spike scratch: ephemeral keys, stacks, and signed test chains — never committed
 scratch/
+
+# Coworking working notes: local drafts — published later only if Sloth chooses
+docs/Coworking Docs/
