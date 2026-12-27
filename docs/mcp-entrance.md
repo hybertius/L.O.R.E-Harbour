@@ -133,6 +133,9 @@ Shortfalls the probe exposed (spike-local, must be fixed before release):
      carries human context, history and a relative link to the JSON — with
      **no duplicated key strings** in Markdown, so the two never drift. Not
      created yet.)*
+   - *(Dated note, 2026-12-27, later — both files now exist at the repo root
+     (local commit, unpushed); `harbour.chain.json` still does not exist until
+     the M1 real mint.)*
 5. **Publishing, or a published mirror.** While GitHub stays private, no
    visitor can fetch the chain or the door. Either the repository opens,
    or the stack ships as static files on a surface that is already public.

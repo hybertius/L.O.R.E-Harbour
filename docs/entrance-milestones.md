@@ -118,6 +118,11 @@ and recorded beside what it touches (`AGENTS.md` open list,
      Markdown** so the two cannot drift apart (Greg's point). The rill between
      them is that link — *one canonical key list, two ways to approach it*;
      *different doors, same location*. Decision only — files not created yet.)*
+   - *(Dated note, 2026-12-27, later — on Sloth's "go ahead": `harbour-public-keys.json`
+     (bare array with the first public key) and `harbour-public-keys.md` (context,
+     Greg's paragraph and relative link, no duplicate key strings) are now created
+     at the repository root and committed locally, unpushed. The chain file
+     `harbour.chain.json` itself does **not** exist yet — M1 gates real minting.)*
 4. **Shim or not** — with real visitors in view, the ~30-line legacy
    handshake support stops being per-visitor trivia and becomes a launch
    answer (`mcp-entrance.md` §3 and §7.4).

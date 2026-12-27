@@ -108,6 +108,16 @@ describe how things are here; they are not orders.
     `verifyLink`, with plain string values keeping today's all-kinds meaning).
     **Recorded as a decision only — hook code and `chain-trusted-keys.json`
     are NOT yet modified**; Sloth asked for the others' weigh-in first.)*
+  - *(Dated note, 2026-12-27, later — on Sloth's "go ahead": **hook `link-chain-verify.mjs`
+    now supports per-key `kinds`** (`trustedMap` + `verifyLink` only; verbatim
+    pre-change backup at `link-chain-verify.mjs.bak-2026-12-27-before-kind-scope`,
+    change logged in `hooks/CHANGES.md`). Tested 8/8 in an isolated temp-dir run
+    on ephemeral keys (including temporary `KINDS` copy, both-order duplicate
+    rejection, malformed fail-closed labels) plus real-chain regression on
+    existing Acta-Three chains; Harbour `selftest.mjs` also still green. Still
+    **unchanged**: `KINDS` in all four canonical copies (live hook still refuses
+    `entry-ticket` with `invalid kind`) and `chain-trusted-keys.json` — the scoped
+    `harbour-*` public key is **not** added to the live trust map yet.)*
 - **Only the keeper's key signs.** No visitor key, secret or minted material
   enters a trust map or travels *to* the door; anything a visitor makes belongs
   to their own copy. The chain hashes the ticket, never the visitor's document.
