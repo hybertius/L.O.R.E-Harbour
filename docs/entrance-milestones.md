@@ -193,6 +193,14 @@ Conditions to start — this stage is one coordinated act, not four errands:
      count <= 999` before key loading, minting or `mkdirSync`. Tests now **15/15**
      on ephemeral keys in temp dirs; Harbour selftest green. Real mint still
      not run; local commits unpushed.)*
+   - *(Dated note, 2026-12-27 — **keeper values chosen by Sloth for the real
+     mint**: count **10** and issued-by **`L.O.R.E.-Harbour`** — his spelling,
+     the period after the E kept before the hyphen ("Note the last period after
+     the L.O.R.E."). `DEFAULT_ISSUED_BY` in `tools/mint-real-stack.mjs` and the
+     runner test fixtures now carry this spelling. The repository name and its
+     GitHub addresses stay `L.O.R.E-Harbour`, and the spike's scratch label in
+     `tools/pre-sign-stack.mjs` stays the sentence it was written as. Real
+     mint still not run; `harbour.chain.json` does not exist.)*
 4. *(Added 2026-12-27 by Sloth's kind-scoping decision, on Threadkeeper Luna's
    weigh-in)* **Local hook kind-scoping implemented and proven before any
    real chain moves.** Optional per-key `kinds` in `~/.qoder/hooks/link-chain-verify.mjs`

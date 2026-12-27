@@ -48,7 +48,7 @@ const readTicket = (dir, n) => JSON.parse(readFileSync(path.join(dir, "tickets",
 try {
   await test("1. Fresh mint with caller-pointed PEM outside repos produces chain and tickets that verify", async () => {
     const out = path.join(root, "t1");
-    const r = await runMint({ outDir: out, count: 10, issuedBy: "L.O.R.E-Harbour", keyPath });
+    const r = await runMint({ outDir: out, count: 10, issuedBy: "L.O.R.E.-Harbour", keyPath });
     if (r.totalLinks !== 10 || r.previousLinks !== 0 || r.mintedFresh !== 10) throw new Error(JSON.stringify(r));
     const chain = readChain(out);
     const vc = await verifyStampChain(chain, [pubB64]);
@@ -147,8 +147,8 @@ try {
     // Simulate real crash of appending to THIS chain: 11 & 12 ticket files written, chain not yet renamed.
     const committedChain = readChain(out);
     const h10 = await linkDigest(committedChain[9]);
-    const s11 = await mintStamp({ issuedBy: "L.O.R.E-Harbour", prevSha256: h10 }, kp);
-    const s12 = await mintStamp({ issuedBy: "L.O.R.E-Harbour", prevSha256: s11.link.linkDigest }, kp);
+    const s11 = await mintStamp({ issuedBy: "L.O.R.E.-Harbour", prevSha256: h10 }, kp);
+    const s12 = await mintStamp({ issuedBy: "L.O.R.E.-Harbour", prevSha256: s11.link.linkDigest }, kp);
     writeFileSync(path.join(out, "tickets", "entry-ticket-011.json"), JSON.stringify(s11.ticket, null, 2) + "\n");
     writeFileSync(path.join(out, "tickets", "entry-ticket-012.json"), JSON.stringify(s12.ticket, null, 2) + "\n");
 
@@ -169,7 +169,7 @@ try {
     const { mintStamp } = await import("./harbour-stamp.mjs");
     const out = path.join(root, "t6b-crosschain");
     await runMint({ outDir: out, count: 10, keyPath });
-    const wrong = await mintStamp({ issuedBy: "L.O.R.E-Harbour", prevSha256: "f".repeat(64) }, kp);
+    const wrong = await mintStamp({ issuedBy: "L.O.R.E.-Harbour", prevSha256: "f".repeat(64) }, kp);
     writeFileSync(path.join(out, "tickets", "entry-ticket-011.json"), JSON.stringify(wrong.ticket, null, 2) + "\n");
     await rejects(() => runMint({ outDir: out, count: 10, append: true, resume: true, keyPath }), /prevSha256 mismatch/);
     if (readFileSync(path.join(out, "tickets", "entry-ticket-011.json"), "utf8").indexOf(wrong.ticket.ticketId) === -1) {
@@ -214,7 +214,7 @@ try {
     const { mintStamp } = await import("./harbour-stamp.mjs");
     let prev = await linkDigest(chain[1]);
     for (let n = 3; n <= 5; n++) {
-      const s = await mintStamp({ issuedBy: "L.O.R.E-Harbour", prevSha256: prev }, kp);
+      const s = await mintStamp({ issuedBy: "L.O.R.E.-Harbour", prevSha256: prev }, kp);
       writeFileSync(path.join(out, "tickets", `entry-ticket-00${n}.json`), JSON.stringify(s.ticket, null, 2) + "\n");
       prev = s.link.linkDigest;
     }
@@ -225,7 +225,7 @@ try {
 
   await test("11. Rotation: append with key B after key A needs --trusted-keys list, preserves A links, new links signed by B", async () => {
     const out = path.join(root, "t11-rotation");
-    await runMint({ outDir: out, count: 3, issuedBy: "L.O.R.E-Harbour", keyPath });
+    await runMint({ outDir: out, count: 3, issuedBy: "L.O.R.E.-Harbour", keyPath });
     const oldChainText = readChain(out).map((l) => JSON.stringify(l));
     const kpB = await crypto.subtle.generateKey("Ed25519", true, ["sign", "verify"]);
     const pkcs8B = new Uint8Array(await crypto.subtle.exportKey("pkcs8", kpB.privateKey));

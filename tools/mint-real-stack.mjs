@@ -27,7 +27,7 @@ import { signLink } from "./harbour-grammar.mjs";
 import { assertDraftV0Shape, mintStamp } from "./harbour-stamp.mjs";
 import { GENESIS_PREV, contentSha256, linkDigest, normalizePublicKey, serializeTicket, verifyStampChain } from "./harbour-verify.mjs";
 
-const DEFAULT_ISSUED_BY = "L.O.R.E-Harbour";
+const DEFAULT_ISSUED_BY = "L.O.R.E.-Harbour";
 const DEFAULT_COUNT = 10;
 const MAX_COUNT = 999;
 const MAX_SLOT_INDEX = 999;
