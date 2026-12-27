@@ -55,6 +55,15 @@ and recorded beside what it touches (`AGENTS.md` open list,
 3. **Public place for the port's public key** — one fetchable canonical
    copy for holder verification, distinct from the hook's trust map
    (`mcp-entrance.md` §4.4, AGENTS open item 3).
+   - *(Dated note, 2026-12-27 — **decided by Sloth** (shape and placement
+     rule): *"Then lets fix the stable public key file beside the chain as
+     a list."* One canonical public-key file **beside the chain at a stable
+     address**, holding **a list of public keys**: a later rotation **appends
+     the new key and keeps older ones**, so `verifyStampChain` /
+     `recognizeTicket` can still verify from genesis. Still open beside this:
+     exact filename and URL (follows M0-2 chain home, still open), exact JSON
+     field names at build time, and M2 README wording on first-use trust and
+     optional local keeping. No file created by this note.)*
 4. **Shim or not** — with real visitors in view, the ~30-line legacy
    handshake support stops being per-visitor trivia and becomes a launch
    answer (`mcp-entrance.md` §3 and §7.4).
