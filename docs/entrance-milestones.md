@@ -219,6 +219,18 @@ Conditions to start — this stage is one coordinated act, not four errands:
      GitHub addresses stay `L.O.R.E-Harbour`, and the spike's scratch label in
      `tools/pre-sign-stack.mjs` stays the sentence it was written as. Real
      mint still not run; `harbour.chain.json` does not exist.)*
+   - *(Dated note, 2026-12-27, late that evening — **the first real mint ran**:
+     the keeper ran `tools/mint-real-stack.mjs --key <outside-repo path>
+     --out .` in his own terminal — the private path spoken in no log. Ten
+     tickets `tickets/entry-ticket-001…010.json` and `harbour.chain.json` now
+     exist and verified holder-side **6/6** through the live hook's scoped
+     `harbour-*` entry (trusted for `entry-ticket` only, key identical to the
+     canonical `harbour-public-keys.json`): genesis→head intact, every link
+     `kind=entry-ticket` and `from=L.O.R.E.-Harbour`, every ticket's bytes hash
+     to its link's `contentSha256`, issued-by carries the keeper's period, no
+     private material in any output file. Selftest still green 19/19. The
+     sentence above stands as the record of the hour. Chain and tickets are
+     committed local; pushing them is its own gate, as always.)*
 4. *(Added 2026-12-27 by Sloth's kind-scoping decision, on Threadkeeper Luna's
    weigh-in)* **Local hook kind-scoping implemented and proven before any
    real chain moves.** Optional per-key `kinds` in `~/.qoder/hooks/link-chain-verify.mjs`
