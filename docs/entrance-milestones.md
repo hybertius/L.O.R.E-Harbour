@@ -161,6 +161,11 @@ Conditions to start — this stage is one coordinated act, not four errands:
      Known consequence: the Harbour selftest's F1/F2 assert the pre-M1 refusal
      ("un-updated copies reject the kind today") and now fail by this act's own
      success; updating that section awaits Sloth's word and the peers' notes.)*
+   - *(Dated note, 2026-12-27, same evening — the F-section moved with the
+     world it measures, at Sloth's word after Luna's cleanup note: F1 now
+     asserts the hook **accepts** a trusted `entry-ticket` link, F2 that the
+     canonical grammar **signs** one, and a new F2b keeps the closed set under
+     test (unknown kinds still refused). Selftest green, 19/19.)*
 2. **M0-1 decided** — the real mint cannot happen without the signing key,
    and the key choice may itself be a publish event.
 3. **The keeper runs the mint** with the private key wherever it lives

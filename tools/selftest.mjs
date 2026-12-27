@@ -45,20 +45,34 @@ const tampered = { ...tickets[1], issuedBy: tickets[1].issuedBy + " (one more wo
 const bad = await recognizeTicket(tampered, chain, trusted);
 check("E1 tampered ticket is not in the sequence", bad.ok === false && /not in the sequence/.test(bad.why), bad.why);
 
-// --- F. un-updated copies reject the kind today (§6: small, not zero)
+// --- F. the kind is live in the copies since the M1 act (§6: small, not zero)
+// Pre-M1 this section asserted the opposite — F1 "push-guard hook rejects
+// entry-ticket (invalid kind)" and F2 "canonical grammar refuses to sign
+// entry-ticket". The 2026-12-27 KINDS act (Acta-Diurna f00a46a, Acta Diurnas
+// 0890c33, Acta-Three 91e6f2c, plus the on-disk hook change) made acceptance
+// the truth; the assertions moved with it the same evening, at Sloth's word.
 const hook = await import("file:///C:/Users/victo/.qoder/hooks/link-chain-verify.mjs");
 const hookVerdict = await hook.verifyLink(chain[0], trusted);
-check("F1 push-guard hook rejects entry-ticket (invalid kind)", hookVerdict.ok === false && hookVerdict.why === "invalid kind", hookVerdict.why);
+check("F1 push-guard hook accepts a trusted entry-ticket link", hookVerdict.ok === true, hookVerdict.why);
 
 const threeSrc = readFileSync("C:/Qoder Workspaces/Acta-Three/src/scripts/link-chain.js", "utf8");
 const three = await import("data:text/javascript;charset=utf-8," + encodeURIComponent(threeSrc));
+let signed = null;
 let signRejection = "";
 try {
-  await three.signLink({ kind: "entry-ticket", content: "x", from: "a", ref: "b" }, await crypto.subtle.generateKey("Ed25519", true, ["sign", "verify"]));
+  signed = await three.signLink({ kind: "entry-ticket", content: "x", from: "a", ref: "b" }, await crypto.subtle.generateKey("Ed25519", true, ["sign", "verify"]));
 } catch (e) {
   signRejection = e.message;
 }
-check("F2 canonical grammar refuses to sign entry-ticket", /kind must be one of/.test(signRejection), signRejection);
+check("F2 canonical grammar signs entry-ticket", signed !== null && signed.kind === "entry-ticket", signRejection);
+
+let unknownRejection = "";
+try {
+  await three.signLink({ kind: "typo-kind", content: "x", from: "a", ref: "b" }, await crypto.subtle.generateKey("Ed25519", true, ["sign", "verify"]));
+} catch (e) {
+  unknownRejection = e.message;
+}
+check("F2b canonical grammar still refuses an unknown kind", /kind must be one of/.test(unknownRejection), unknownRejection);
 
 const logLike = await three.signLink({ kind: "log-entry", content: "x", from: "a", ref: "b" }, await crypto.subtle.generateKey("Ed25519", true, ["sign", "verify"]));
 const mixed = await verifyStampChain([...chain.slice(0, 2), logLike], trusted);
