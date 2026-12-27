@@ -519,6 +519,11 @@ needed. Local push guard unchanged and the same either way.)*
     stable list beside the chain, retaining old keys on planned rotation.
     Exact filename/folder/fetch URL and first-use wording remain open; local
     hook scope and M0-4 remain open.)*
+  - *(Dated note, 2026-12-27, follow-up — filename and location are now decided
+    (`harbour-public-keys.json` at the repo root beside `harbour.chain.json`),
+    hook scope is decided **kind-scoped** (not yet implemented), and M0-4 is
+    decided **modern-only at M2**. Only the JSON list wrapper shape (bare array
+    vs `{ "pubKeys": [...] }`) and M2 first-use README wording remain open.)*
 - Nothing a visitor mints is ever asked for at the port, and nothing of it joins
   the map. Minting serves the holder's own journey (§3), not a role in root of
   trust.

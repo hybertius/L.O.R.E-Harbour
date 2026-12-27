@@ -125,6 +125,13 @@ describe how things are here; they are not orders.
     public-key list beside the chain is decided in shape and placement, while
     its exact filename and URL remain open. Local hook scope and M0-4 remain
     open.)*
+  - *(Dated note, 2026-12-27, after weigh-in follow-up — the lines above saying
+    filenames, hook scope or M0-4 are open are superseded: chain file
+    `harbour.chain.json` and key file `harbour-public-keys.json` are decided at
+    the repo root; hook scope is decided **kind-scoped** (`entry-ticket` only
+    for the `harbour-*` key, not yet implemented); M0-4 is decided **modern-only
+    at M2**. Only the JSON field shape of the key list and the implementation
+    itself remain open before moving — see M1 item 4 in `entrance-milestones.md`.)*
 - Private keys never go in this folder. `.gitignore` blocks the shapes; the
   verifier-only precedent is `Acta-Three/tools/link-chain.mjs`.
 - Never run `gpg` for tests or checks without Sloth asking in the current

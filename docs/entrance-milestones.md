@@ -63,6 +63,11 @@ and recorded beside what it touches (`AGENTS.md` open list,
      and no trust map has changed. M0-2 now selects the Harbour repo. M0-3's
      list shape and placement beside the chain are decided; exact filename
      and URL, local hook scope, and M0-4 remain open.)*
+   - *(Dated note, 2026-12-27, follow-up — all three items named as open above
+     are now decided: filenames at root (`harbour.chain.json`,
+     `harbour-public-keys.json`), hook scope **kind-scoped**, and M0-4
+     **modern-only at M2**. Hook-scope code and tests are still unbuilt — see
+     M1 condition 4 below.)*
 2. **Chain home** — the Harbour repo, or `Acta-Three` beside the log chain
    it already masters. Decides where visitors fetch, and whose guard the
    chain's pushes fall under. `Acta-Three` is live on Pages today; the
@@ -133,6 +138,21 @@ Conditions to start — this stage is one coordinated act, not four errands:
    outside any repository path — `tools/pre-sign-stack.mjs` today reads no
    key file by design; the release runner takes a caller-pointed key, still
    never a repo path (`AGENTS.md`, private-keys rule).
+4. *(Added 2026-12-27 by Sloth's kind-scoping decision, on Threadkeeper Luna's
+   weigh-in)* **Local hook kind-scoping implemented and proven before any
+   real chain moves.** Optional per-key `kinds` in `~/.qoder/hooks/link-chain-verify.mjs`
+   (`trustedMap` + `verifyLink`; plain string values keep all allowed kinds).
+   Proved on temporary keys first, with the live `KINDS` untouched until item 1:
+   (a) plain-string behaviour unchanged; (b) malformed or empty/missing `kinds`
+   fails closed and reports its label — never falls back to flat trust;
+   (c) duplicate normalized public key material under two entries (scoped vs
+   flat, in **both** insertion orders) is **rejected outright** rather than
+   merged by order; (d) in a temporary copy of the verifier carrying
+   `entry-ticket` in `KINDS`, the same test key signs a valid `log-entry` that
+   passes while unscoped, then fails once scoped to `entry-ticket`, while its
+   valid `entry-ticket` link passes. Live `chain-trusted-keys.json` gains its
+   scoped `harbour-*` public key entry only with Sloth's approval, alongside
+   item 1's coordinated `KINDS` move.
 
 Proof to finish:
 

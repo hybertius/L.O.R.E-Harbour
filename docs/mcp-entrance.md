@@ -99,16 +99,33 @@ Shortfalls the probe exposed (spike-local, must be fixed before release):
    the existing trusted keeper key, or a separate harbour-* pair
    (`harbour-ticket.md` §9). A new key in a trust map is a **publish**
    event, not just a push.
+   - *(Dated note, 2026-12-27 — decided by Sloth: a separate `harbour-*` key
+     (M0-1), keypair already generated and held outside repos. The local hook
+     `chain-trusted-keys.json` entry will be **kind-scoped** to `entry-ticket`
+     (not yet added). Acta's published `public-chain-keys.json` needs this key
+     only if Acta's live viewer is meant to verify Harbour chains — holder
+     verification reads the published key list file directly and uses neither
+     trust map.)*
 3. **Chain home.** Where the published chain lives and readers fetch from:
    this repository, or `Acta-Three` beside the log chain it already
    masters (it is live on Pages today; this one is private and unpublished
    — open item 1). SHA-256 lets git speak to Three and no sibling
    (`AGENTS.md`), so "append the harbour chain to Three" is the one move
    git can make; anywhere else it travels as patch content.
+   - *(Dated note, 2026-12-27 — decided by Sloth: chain home is **this
+     repository** (`harbour.chain.json` at the repo root; M0-2). Earlier in
+     this item "private and unpublished — open item 1" is superseded: the repo
+     is public and pushed, and raw GitHub URLs on `main` update on push with
+     no site publish step.)*
 4. **A place for the port's public key.** Holder verification needs one
    caller-supplied key — it does not need the hook's trust map, but it does
    need a fetchable published copy, and which copy is canonical stays
    open item 3.
+   - *(Dated note, 2026-12-27 — location decided by Sloth: `harbour-public-keys.json`
+     at the repository root beside `harbour.chain.json` ("beside the chain, as
+     a list", keeping older keys on rotation). Only the JSON container shape
+     (`{ "pubKeys": [...] }` vs bare array) is still being chosen between
+     weigh-in reads.)*
 5. **Publishing, or a published mirror.** While GitHub stays private, no
    visitor can fetch the chain or the door. Either the repository opens,
    or the stack ships as static files on a surface that is already public.
@@ -244,6 +261,13 @@ the repository is public now, but nothing yet on it is the entrance.)*
 superseded. The door code has been on the public repository since
 `8b2d1df`, pushed 2026-12-25; what stays unpublished is the chain, which
 M1 gates.)*
+
+*(Dated note, 2026-12-27, later — update to item 1–3 above: item 1 (when the
+four `KINDS` move) is still future but its plan and hook kind-scoping gate are
+now recorded in M1 of `entrance-milestones.md`; item 2 is decided (new separate
+`harbour-*` key, kind-scoped at the local hook); item 3's chain home and
+publishing status are decided (Harbour repo, public, raw URLs on `main`).
+M0-4 launch reach is decided modern-only.)*
 
 ---
 
