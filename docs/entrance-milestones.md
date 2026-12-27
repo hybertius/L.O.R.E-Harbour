@@ -107,6 +107,17 @@ and recorded beside what it touches (`AGENTS.md` open list,
      and `.../harbour-public-keys.json`. This finishes M0-3's location and
      filenames; JSON list field names and M2 README first-use wording remain
      build/M2 details. No files created by this note.)*
+   - *(Dated note, 2026-12-27, later — **pairing format decided by Sloth:**
+     "Markdown + json." Two files at the repo root: `harbour-public-keys.json`
+     as the **canonical machine-readable key list** (one source of keys, bare
+     JSON array of base64 SPKI strings so it feeds `verifyStampChain` /
+     `recognizeTicket` directly — bare array per the JSON example in Greg's
+     proposal and Luna's direct-pass point), and `harbour-public-keys.md` as
+     the **human context, decision history and explanation** carrying a
+     relative link to the canonical `.json`. **No duplicate key strings in the
+     Markdown** so the two cannot drift apart (Greg's point). The rill between
+     them is that link — *one canonical key list, two ways to approach it*;
+     *different doors, same location*. Decision only — files not created yet.)*
 4. **Shim or not** — with real visitors in view, the ~30-line legacy
    handshake support stops being per-visitor trivia and becomes a launch
    answer (`mcp-entrance.md` §3 and §7.4).

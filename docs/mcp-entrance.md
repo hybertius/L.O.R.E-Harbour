@@ -126,6 +126,13 @@ Shortfalls the probe exposed (spike-local, must be fixed before release):
      a list", keeping older keys on rotation). Only the JSON container shape
      (`{ "pubKeys": [...] }` vs bare array) is still being chosen between
      weigh-in reads.)*
+   - *(Dated note, 2026-12-27, later — superseding the wrapper question above
+     by Sloth's word "Markdown + json": two files at root. Canonical source is
+     `harbour-public-keys.json` as a **bare JSON array of base64 SPKI strings**
+     (feeds verifier array input directly). Beside it `harbour-public-keys.md`
+     carries human context, history and a relative link to the JSON — with
+     **no duplicated key strings** in Markdown, so the two never drift. Not
+     created yet.)*
 5. **Publishing, or a published mirror.** While GitHub stays private, no
    visitor can fetch the chain or the door. Either the repository opens,
    or the stack ships as static files on a surface that is already public.
