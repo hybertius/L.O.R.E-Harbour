@@ -154,6 +154,19 @@ Conditions to start — this stage is one coordinated act, not four errands:
    outside any repository path — `tools/pre-sign-stack.mjs` today reads no
    key file by design; the release runner takes a caller-pointed key, still
    never a repo path (`AGENTS.md`, private-keys rule).
+   - *(Dated note, 2026-12-27 — on Sloth's "lets build", **the runner is now built
+     and tested locally**: `tools/mint-real-stack.mjs` (imports `runMint`, CLI flags
+     `--key` / `--out` / `--count` / `--issued-by` / `--from` / `--append` /
+     `--resume` / `--ephemeral`), with repeatable tests in
+     `tools/test-mint-runner.mjs`. Tested **9/9** on ephemeral keys in temp dirs
+     (cleaned up) plus Harbour selftest green. Guards: refuses key paths inside
+     any git repo, refuses overwrite without `--append`, preflights committed
+     slots before writing, atomic temp-rename per ticket and chain **last**,
+     and `--resume` adopts valid orphan staging tickets deterministically
+     without losing committed links (Codex's requirement). Defaults `--count 10`
+     and `--issued-by "L.O.R.E-Harbour"` follow Greg's proposals and are
+     flag-overridable — real mint values remain Sloth's at M1. Real minting has
+     **not** run; `harbour.chain.json` does not exist.)*
 4. *(Added 2026-12-27 by Sloth's kind-scoping decision, on Threadkeeper Luna's
    weigh-in)* **Local hook kind-scoping implemented and proven before any
    real chain moves.** Optional per-key `kinds` in `~/.qoder/hooks/link-chain-verify.mjs`
