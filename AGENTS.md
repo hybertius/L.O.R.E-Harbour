@@ -154,6 +154,9 @@ describe how things are here; they are not orders.
 3. Which copy is canonical for a trust map, and whether the log-chain payload
    field (`ref`, `note`, or `ref` kept for prose) is settled.
 4. Chain home: mastered here or in `Acta-Three`.
+   *(Dated note, 2026-12-27 — decided by Sloth: mastered here, in the Harbour
+   repository. Dated notes beside M0-2 in `docs/entrance-milestones.md` and
+   `docs/harbour-ticket.md` §8.)*
 5. Whether a returning ticket is a credential or a bookmark — draft v0 already
    answers *bookmark*, and this is the last place it is still written as open.
 

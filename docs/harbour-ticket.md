@@ -469,6 +469,12 @@ with the SHA-1 siblings travels as patch content copied from blob output. And
 `withdrawn` must not be bent to mean *carried away* — it means what the log
 surface already uses it for.
 
+*(Dated note, 2026-12-27 — the open question in this paragraph is answered by
+Sloth: **mastered here**, in the Harbour repository ("Harbour repo it is!").
+Chain and canonical public-key list live together in this public repo and are
+fetched from raw GitHub URLs on `main` — no Pages or manual site publish step
+needed. Local push guard unchanged and the same either way.)*
+
 ## 9. Trust
 
 - Only the port signs. No visitor key enters the root of trust, and `:133`

@@ -52,6 +52,21 @@ and recorded beside what it touches (`AGENTS.md` open list,
    it already masters. Decides where visitors fetch, and whose guard the
    chain's pushes fall under. `Acta-Three` is live on Pages today; the
    Harbour's Pages is off (`AGENTS.md`, repository facts).
+   - *(Dated note, 2026-12-27 — **decided by Sloth: the Harbour repo**
+     (Sloth's words: "Harbour repo it is!"). The append-only chain is mastered
+     and published from this repository, and visitors fetch it — and the
+     canonical public-key list beside it — from this repo's raw GitHub URLs
+     on `main`. Measured same day: this repository has no `.github/workflows/`
+     and Pages is off, so pushing to `main` updates those fetchable raw URLs
+     immediately with no site publish step.)*
+   - *(Dated note, 2026-12-27, beside the stale *"whose guard the chain's
+     pushes fall under"* clause above — original kept: on this machine the
+     same local push guard and the same `chain-trusted-keys.json` check
+     every pushed repo (`push-guard.mjs:25`, `:335`, `:339`, `:414`–`:419`),
+     so chain home does **not** change which local guard checks the chain.
+     Chain home decides which project maintains and hosts the chain and
+     where visitors fetch it; project-specific release gates still apply.
+     Measured and drafted alongside Threadkeeper Luna and Greg.)*
 3. **Public place for the port's public key** — one fetchable canonical
    copy for holder verification, distinct from the hook's trust map
    (`mcp-entrance.md` §4.4, AGENTS open item 3).
