@@ -148,6 +148,19 @@ Conditions to start — this stage is one coordinated act, not four errands:
    their own markers; `Acta-Diurna` sits under the edit guard for its
    source change; siblings are SHA-1, so the Harbour's git speaks only to
    `Acta-Three`, and content travels to the rest as patch bytes.
+   - *(Dated note, 2026-12-27 — **the local act landed the same evening**: on
+     Sloth's "Go ahead. 1-3." after Luna's weigh-in, `entry-ticket` is in all
+     four copies — Acta-Diurna `f00a46a`, Acta Diurnas `0890c33`, Acta-Three
+     `91e6f2c`, and the on-disk `link-chain-verify.mjs:7`. Dated notes sit
+     beside each repo's stale "grammar is unchanged" bullet; the hook change is
+     logged in `hooks/CHANGES.md`. Measured: all five suites 117/117 in each
+     Acta repo, and an end-to-end loop 5/5 (this grammar signs an
+     `entry-ticket`, the live hook verifies it, a scoped `["entry-ticket"]`
+     trust entry now validates and still refuses `log-entry`, digests agree).
+     **No push ran** — pushes stay separately gated, Sloth's word per batch.
+     Known consequence: the Harbour selftest's F1/F2 assert the pre-M1 refusal
+     ("un-updated copies reject the kind today") and now fail by this act's own
+     success; updating that section awaits Sloth's word and the peers' notes.)*
 2. **M0-1 decided** — the real mint cannot happen without the signing key,
    and the key choice may itself be a publish event.
 3. **The keeper runs the mint** with the private key wherever it lives
