@@ -25,7 +25,7 @@ import { pathToFileURL } from "node:url";
 
 import { signLink } from "./harbour-grammar.mjs";
 import { assertDraftV0Shape, mintStamp } from "./harbour-stamp.mjs";
-import { GENESIS_PREV, contentSha256, linkDigest, serializeTicket, verifyStampChain } from "./harbour-verify.mjs";
+import { GENESIS_PREV, contentSha256, linkDigest, normalizePublicKey, serializeTicket, verifyStampChain } from "./harbour-verify.mjs";
 
 const DEFAULT_ISSUED_BY = "L.O.R.E-Harbour";
 const DEFAULT_COUNT = 10;
@@ -59,6 +59,23 @@ function stagedIndices(ticketsDir) {
     if (m) out.push(Number(m[1]));
   }
   return out.sort((a, b) => a - b);
+}
+
+function loadTrustedList({ trustedKeys, trustedKeysPath, currentPubB64 }) {
+  let list;
+  if (Array.isArray(trustedKeys)) {
+    list = trustedKeys;
+  } else if (trustedKeysPath) {
+    const parsed = JSON.parse(readFileSync(path.resolve(trustedKeysPath), "utf8"));
+    if (!Array.isArray(parsed)) throw new Error("--trusted-keys file must be a bare JSON array of base64 public keys (like harbour-public-keys.json)");
+    list = parsed;
+  } else {
+    list = [currentPubB64];
+  }
+  const norm = list.map((k) => normalizePublicKey(k)).filter(Boolean);
+  if (!norm.length || norm.length !== list.length) throw new Error("--trusted-keys contains a malformed or non-SPKI public key");
+  if (!norm.includes(currentPubB64)) throw new Error("caller's signing public key is not present in the supplied trusted public-key list");
+  return [...new Set(norm)];
 }
 
 async function loadKeyPair({ keyPath, ephemeral, providedKeyPair }) {
@@ -101,6 +118,8 @@ export async function runMint({
   issuedBy = DEFAULT_ISSUED_BY,
   from,
   keyPath,
+  trustedKeys,
+  trustedKeysPath,
   ephemeral = false,
   append = false,
   resume = false,
@@ -141,9 +160,11 @@ export async function runMint({
   const { keyPair, keyMode } = await loadKeyPair({ keyPath, ephemeral, providedKeyPair });
   const pubB64 = Buffer.from(new Uint8Array(await crypto.subtle.exportKey("spki", keyPair.publicKey))).toString("base64");
 
+  const trustList = loadTrustedList({ trustedKeys, trustedKeysPath, currentPubB64: pubB64 });
+
   if (existingChain.length) {
-    const existingCheck = await verifyStampChain(existingChain, [pubB64]);
-    if (!existingCheck.ok) throw new Error(`existing chain does not verify under the caller's public key: ${existingCheck.why}`);
+    const existingCheck = await verifyStampChain(existingChain, trustList);
+    if (!existingCheck.ok) throw new Error(`existing chain does not verify under the supplied public-key list: ${existingCheck.why}`);
     existingHead = existingCheck.head;
     for (let i = 0; i < existingChain.length; i++) {
       const tPath = path.join(ticketsDir, ticketFileName(i + 1));
@@ -163,7 +184,26 @@ export async function runMint({
 
   const indices = stagedIndices(ticketsDir);
   const orphans = indices.filter((n) => n > targetStartIndex);
-  const contiguousOrphans = orphans.every((n, k) => n === targetStartIndex + k + 1) && orphans.length <= count;
+  const contiguousOrphans = orphans.every((n, k) => n === targetStartIndex + k + 1);
+
+  // Greg's rule: --resume on a chain with nothing to recover is a no-op, never an extension.
+  // --append is the explicit way to grow a chain. Neither --resume nor --append without orphans mints.
+  if (resume && orphans.length === 0) {
+    return {
+      outDir: resolvedOut,
+      chainPath,
+      ticketsDir,
+      totalLinks: existingChain.length,
+      previousLinks: existingChain.length,
+      committedNew: 0,
+      adoptedOrphans: 0,
+      mintedFresh: 0,
+      noChange: true,
+      head: existingHead,
+      pubKey: pubB64,
+      keyMode,
+    };
+  }
 
   if (orphans.length && !resume) {
     throw new Error(
@@ -174,6 +214,9 @@ export async function runMint({
   }
   if (orphans.length && !contiguousOrphans) {
     throw new Error(`staged orphan tickets above index ${targetStartIndex} are not contiguous (${orphans.join(", ")}); refusing to skip slots. Nothing was written.`);
+  }
+  if (orphans.length > count) {
+    throw new Error(`staged orphan tickets count (${orphans.length}) exceeds --count (${count}); raise --count to adopt all orphans in one recovery. Nothing was written.`);
   }
 
   const fromValue = from || issuedBy;
@@ -199,8 +242,11 @@ export async function runMint({
     cursorPrev = stamp.link.linkDigest;
   }
 
+  for (const l of newLinks) {
+    if (l.pubKey !== pubB64) throw new Error("a planned new link was not signed by the caller's current key");
+  }
   const fullChain = [...existingChain, ...newLinks];
-  const chainCheck = await verifyStampChain(fullChain, [pubB64]);
+  const chainCheck = await verifyStampChain(fullChain, trustList);
   if (!chainCheck.ok) throw new Error(`planned chain failed holder verification: ${chainCheck.why}`);
   for (let i = 0; i < fullChain.length; i++) {
     const ticketForSlot = i < existingChain.length
@@ -247,6 +293,7 @@ export async function runMint({
     adoptedOrphans: adoptedCount,
     mintedFresh: count - adoptedCount,
     head: chainCheck.head,
+    noChange: false,
     pubKey: pubB64,
     keyMode,
   };
@@ -260,6 +307,7 @@ function parseArgs(argv) {
   const opts = { count: DEFAULT_COUNT, issuedBy: DEFAULT_ISSUED_BY };
   opts.outDir = val("--out");
   opts.keyPath = val("--key");
+  opts.trustedKeysPath = val("--trusted-keys");
   if (val("--count") !== undefined) opts.count = Number(val("--count"));
   if (val("--issued-by") !== undefined) opts.issuedBy = val("--issued-by");
   if (val("--from") !== undefined) opts.from = val("--from");
@@ -272,6 +320,10 @@ function parseArgs(argv) {
 if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
   try {
     const r = await runMint(parseArgs(process.argv.slice(2)));
+    if (r.noChange) {
+      console.log(`Nothing to recover (no staged orphans above committed chain): left chain untouched at ${r.totalLinks} links. Use --append to extend.`);
+      process.exit(0);
+    }
     console.log(
       `${r.keyMode}: committed ${r.committedNew} new stamp(s) (${r.adoptedOrphans} adopted from staged orphans, ${r.mintedFresh} fresh) ` +
         `to ${r.chainPath}. Chain length ${r.totalLinks} (previous ${r.previousLinks} links untouched).`,

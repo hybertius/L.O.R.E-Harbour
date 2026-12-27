@@ -189,6 +189,63 @@ try {
     writeFileSync(path.join(out, "tickets", "entry-ticket-002.json"), "{}");
     await rejects(() => runMint({ outDir: out, count: 3, resume: true, keyPath }), /not contiguous|digest/);
   });
+
+  await test("9. Greg's case: --resume on a finished chain leaves it unchanged (both plain --resume and --append --resume)", async () => {
+    const out = path.join(root, "t9-noop-resume");
+    await runMint({ outDir: out, count: 2, keyPath });
+    const before = readFileSync(path.join(out, "harbour.chain.json"), "utf8");
+    const r1 = await runMint({ outDir: out, count: 2, resume: true, keyPath });
+    if (r1.noChange !== true || r1.totalLinks !== 2 || r1.committedNew !== 0) throw new Error(JSON.stringify(r1));
+    if (readFileSync(path.join(out, "harbour.chain.json"), "utf8") !== before) throw new Error("chain modified by no-op --resume");
+    const r2 = await runMint({ outDir: out, count: 10, append: true, resume: true, keyPath });
+    if (r2.noChange !== true || r2.totalLinks !== 2) throw new Error(JSON.stringify(r2));
+    if (readFileSync(path.join(out, "harbour.chain.json"), "utf8") !== before) throw new Error("chain modified by no-op --append --resume");
+    if (existsSync(path.join(out, "tickets", "entry-ticket-003.json"))) throw new Error("ticket 3 created by no-op resume");
+    // --append WITHOUT --resume still explicitly extends
+    const r3 = await runMint({ outDir: out, count: 2, append: true, keyPath });
+    if (r3.totalLinks !== 4 || r3.noChange) throw new Error("explicit --append failed to extend");
+  });
+
+  await test("10. Orphan count above --count is refused cleanly without partial adoption", async () => {
+    const out = path.join(root, "t10-overflow");
+    await runMint({ outDir: out, count: 2, keyPath });
+    const chain = readChain(out);
+    const { linkDigest } = await import("./harbour-verify.mjs");
+    const { mintStamp } = await import("./harbour-stamp.mjs");
+    let prev = await linkDigest(chain[1]);
+    for (let n = 3; n <= 5; n++) {
+      const s = await mintStamp({ issuedBy: "L.O.R.E-Harbour", prevSha256: prev }, kp);
+      writeFileSync(path.join(out, "tickets", `entry-ticket-00${n}.json`), JSON.stringify(s.ticket, null, 2) + "\n");
+      prev = s.link.linkDigest;
+    }
+    await rejects(() => runMint({ outDir: out, count: 2, resume: true, keyPath }), /exceeds --count/);
+    const r = await runMint({ outDir: out, count: 5, resume: true, keyPath });
+    if (r.totalLinks !== 7 || r.adoptedOrphans !== 3 || r.mintedFresh !== 2) throw new Error(JSON.stringify(r));
+  });
+
+  await test("11. Rotation: append with key B after key A needs --trusted-keys list, preserves A links, new links signed by B", async () => {
+    const out = path.join(root, "t11-rotation");
+    await runMint({ outDir: out, count: 3, issuedBy: "L.O.R.E-Harbour", keyPath });
+    const oldChainText = readChain(out).map((l) => JSON.stringify(l));
+    const kpB = await crypto.subtle.generateKey("Ed25519", true, ["sign", "verify"]);
+    const pkcs8B = new Uint8Array(await crypto.subtle.exportKey("pkcs8", kpB.privateKey));
+    const pubB = Buffer.from(new Uint8Array(await crypto.subtle.exportKey("spki", kpB.publicKey))).toString("base64");
+    const keyBPath = path.join(keyDir, "test-key-B.pem");
+    writeFileSync(keyBPath, pemOfPrivate(pkcs8B));
+    // Without trust list for key A, append must refuse rather than skip A's old links
+    await rejects(() => runMint({ outDir: out, count: 2, append: true, keyPath: keyBPath }), /existing chain does not verify/);
+    // Supply M0-3 key list [pubA, pubB] — rotation append succeeds
+    const keysFile = path.join(keyDir, "harbour-public-keys-test.json");
+    writeFileSync(keysFile, JSON.stringify([pubB64, pubB]));
+    const r = await runMint({ outDir: out, count: 2, append: true, keyPath: keyBPath, trustedKeysPath: keysFile });
+    if (r.totalLinks !== 5 || r.previousLinks !== 3) throw new Error(JSON.stringify(r));
+    const chain = readChain(out);
+    chain.slice(0, 3).forEach((l, i) => {
+      if (JSON.stringify(l) !== oldChainText[i]) throw new Error(`old key A link ${i} rewritten`);
+    });
+    if (chain[3].pubKey !== pubB || chain[4].pubKey !== pubB) throw new Error("new links not signed by key B");
+    if (!(await verifyStampChain(chain, [pubB64, pubB])).ok) throw new Error("rotated chain fails full verification with [A, B]");
+  });
 } finally {
   rmSync(root, { recursive: true, force: true });
 }
