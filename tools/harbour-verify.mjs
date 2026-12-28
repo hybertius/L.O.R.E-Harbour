@@ -1,6 +1,6 @@
 // Holder-side verifier for harbour stamps. Signing-free by construction: no key
-// generation, no sign usage, nothing that could take a private key — the hook's
-// verifier-only precedent (push-guard link-chain-verify.mjs). Pure WebCrypto,
+// generation, no sign usage, nothing that could take a private key — the precedent
+// set by the keeper's verifier-only local guard. Pure WebCrypto,
 // no dependencies, no node:* imports.
 //
 // Two halves beyond the shared grammar, both from harbour-ticket.md §6:

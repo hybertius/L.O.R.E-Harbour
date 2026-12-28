@@ -2,8 +2,8 @@
 // added to the closed KINDS set — Sloth's word of 2026-12-25: the kind value
 // corresponds to the file a visitor receives on entry, one word for both. The
 // committed change is one line in each of the four canonical copies (three Acta
-// repos' src/scripts/link-chain.js:11 plus the push-guard hook's
-// link-chain-verify.mjs:7) — see harbour-ticket.md §6.
+// repos' src/scripts/link-chain.js:11 plus the local push guard's own kind list)
+// — see harbour-ticket.md §6.
 // Pure WebCrypto, no dependencies, no node:* imports: browser and Node 24+.
 // verifyCodeTransfer is deliberately not carried here — the Harbour rule is that
 // the chain hashes the ticket, never the visitor's document (§2).
