@@ -8,14 +8,16 @@
 // have passed under the old rule), and T5 proves the weather really is beside the
 // stamp rather than part of it.
 
-import { mkdtempSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { existsSync, mkdtempSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 
 import { mintStack } from "./harbour-stamp.mjs";
 import { runMint } from "./mint-real-stack.mjs";
 import { contentSha256, describeTicketDigests, serializeTicket, ticketFileText, verifyStampChain } from "./harbour-verify.mjs";
-import { FORECASTS, slotFromDigest } from "./bird-weather.mjs";
+import { CORPORA, CURRENT_CORPUS, corpusNamedIn, forecastFor, weatherMarkdown } from "./bird-weather.mjs";
 
 const results = [];
 const check = (name, ok, detail = "") => results.push({ name, ok: Boolean(ok), detail: ok ? "" : String(detail).slice(0, 260) });
@@ -50,14 +52,15 @@ try {
   let weatherOk = true;
   for (let n = 1; n <= 3; n++) {
     const md = readFileSync(weatherPath(out, n), "utf8");
-    const slot = slotFromDigest(chain1[n - 1].contentSha256);
-    if (!md.includes(FORECASTS[slot])) weatherOk = false;
-    if (!md.includes(`slot ${slot} of ${FORECASTS.length}`)) weatherOk = false;
+    const f = forecastFor(chain1[n - 1].contentSha256);
+    if (!md.includes(f.line)) weatherOk = false;
+    if (!md.includes(`slot ${f.slot} of ${f.of}, corpus \`${f.corpusId}\``)) weatherOk = false;
   }
   check("B1 each stamp has weather beside it, the line its own digest picks", weatherOk);
   check("B2 weather carries no chain claim", readFileSync(weatherPath(out, 1), "utf8").includes("not a stamp"));
-  const chainText = JSON.stringify(chain1);
-  check("B3 no weather word or forecast line reached the chain", !/weather|forecast|Bird/i.test(chainText), chainText.slice(0, 120));
+  check("B3 the file names the corpus it drew from", corpusNamedIn(readFileSync(weatherPath(out, 1), "utf8")) === CURRENT_CORPUS);
+  check("B4 the belonging line is in the wrapper, in the file's own voice", readFileSync(weatherPath(out, 1), "utf8").includes("you belong here. If you want to."));
+  check("B5 no weather word or forecast line reached the chain", !/weather|forecast|Bird/i.test(JSON.stringify(chain1)), JSON.stringify(chain1).slice(0, 120));
 
   // --- C. remove the weather: the stamps still stand
   rmSync(path.join(out, "weather"), { recursive: true, force: true });
@@ -94,6 +97,53 @@ try {
   writeFileSync(ticketPath(legacy, 3), texts[2], { encoding: "utf8", flag: "w" });
   check("E3 restored, the same append goes through", (await runMint({ outDir: legacy, count: 1, issuedBy: "Test Port", providedKeyPair: kp, trustedKeys: [pubB64], append: true })).committedNew === 1);
   check("E4 nothing else about the fixture changed", (await verifyStampChain(readChain(legacy), [pubB64])).ok === true);
+
+  // --- V. corpora are versioned, so growth cannot rewrite what was handed out
+  const FROZEN = "bird-weather-10-2026-12-28";
+  check("V1 the current corpus keeps the frozen ten in order and only appends",
+    CORPORA[CURRENT_CORPUS].length > CORPORA[FROZEN].length &&
+    CORPORA[CURRENT_CORPUS].slice(0, CORPORA[FROZEN].length).every((line, i) => line === CORPORA[FROZEN][i]),
+    `${CORPORA[FROZEN].length} → ${CORPORA[CURRENT_CORPUS].length}`);
+
+  const repoChainPath = fileURLToPath(new URL("../harbour.chain.json", import.meta.url));
+  const repoWeatherDir = fileURLToPath(new URL("../weather", import.meta.url));
+  if (existsSync(repoChainPath) && existsSync(repoWeatherDir)) {
+    const real = JSON.parse(readFileSync(repoChainPath, "utf8"));
+    let reproduces = 0, named = 0, wouldMove = 0;
+    for (let i = 0; i < real.length; i++) {
+      const p = path.join(repoWeatherDir, `entry-ticket-${String(i + 1).padStart(3, "0")}.md`);
+      if (!existsSync(p)) continue;
+      const md = readFileSync(p, "utf8").replace(/\r\n/g, "\n");
+      const drawn = corpusNamedIn(md);
+      if (drawn) named += 1;
+      if (md.includes(forecastFor(real[i].contentSha256, drawn || FROZEN).line)) reproduces += 1;
+      if (forecastFor(real[i].contentSha256, CURRENT_CORPUS).line !== forecastFor(real[i].contentSha256, drawn || FROZEN).line) wouldMove += 1;
+    }
+    check(`V2 every shipped weather file still reproduces under the corpus it names (${reproduces}/${real.length})`,
+      reproduces === real.length && named === real.length, `reproduced ${reproduces}, named ${named}, of ${real.length}`);
+    check(`V3 non-vacuous: re-deriving them under the current corpus would move ${wouldMove}`, wouldMove > 0, String(wouldMove));
+  } else {
+    console.log("SKIP  V2 and V3 — no committed stack beside this test to check against");
+  }
+
+  // --- W. --force refreshes wording, never the forecast. This is a regression test:
+  // an earlier version of write-weather re-derived everything under the current
+  // corpus, which silently moved 45 of sixty papers onto a different sentence.
+  const stackW = path.join(tmp, "corpus-refresh");
+  await runMint({ outDir: stackW, count: 3, issuedBy: "Test Port", providedKeyPair: kp, trustedKeys: [pubB64] });
+  const chainW = JSON.parse(readFileSync(path.join(stackW, "harbour.chain.json"), "utf8"));
+  const t1 = JSON.parse(readFileSync(ticketPath(stackW, 1), "utf8"));
+  const FROZEN2 = "bird-weather-10-2026-12-28";
+  writeFileSync(weatherPath(stackW, 1), weatherMarkdown({ ticketNumber: 1, ticketId: t1.ticketId, digest: chainW[0].contentSha256, corpusId: FROZEN2 }));
+  writeFileSync(weatherPath(stackW, 2), readFileSync(weatherPath(stackW, 2), "utf8").replace(/And one thing[\s\S]*?If you want to\./, "OLD WRAPPER, NO BELONGING LINE"));
+  const runW = spawnSync(process.execPath, [fileURLToPath(new URL("./write-weather.mjs", import.meta.url)), "--out", stackW, "--force"], { encoding: "utf8" });
+  check("W1 write-weather --force runs clean", runW.status === 0, (runW.stderr || runW.stdout || "").slice(0, 120));
+  const after1 = readFileSync(weatherPath(stackW, 1), "utf8");
+  const after2 = readFileSync(weatherPath(stackW, 2), "utf8");
+  check("W2 a paper pinned to an older corpus keeps that corpus and its sentence",
+    after1.includes(FROZEN2) && !after1.includes(CURRENT_CORPUS) && after1.includes(forecastFor(chainW[0].contentSha256, FROZEN2).line),
+    after1.split("\n").slice(0, 3).join(" / ").slice(0, 120));
+  check("W3 --force restores the wrapper around it", after2.includes("you belong here. If you want to."), after2.slice(0, 90));
 } finally {
   rmSync(tmp, { recursive: true, force: true });
 }

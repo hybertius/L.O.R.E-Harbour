@@ -10,7 +10,7 @@
 import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
-import { weatherMarkdown } from "./bird-weather.mjs";
+import { weatherMarkdown, corpusNamedIn, CURRENT_CORPUS, forecastFor } from "./bird-weather.mjs";
 
 const args = process.argv.slice(2);
 const argValue = (name) => {
@@ -31,6 +31,8 @@ mkdirSync(weatherDir, { recursive: true });
 
 let wrote = 0;
 let kept = 0;
+let keptOldCorpus = 0;
+let wording = 0;
 const stale = [];
 for (let i = 0; i < chain.length; i++) {
   const n = i + 1;
@@ -38,13 +40,28 @@ for (let i = 0; i < chain.length; i++) {
   const ticketPath = path.join(stack, "tickets", `entry-ticket-${slot}.json`);
   if (!existsSync(ticketPath)) throw new Error(`stamp ${slot}: ticket file missing at ${ticketPath}; refusing to write weather for a stamp that is not here`);
   const ticket = JSON.parse(readFileSync(ticketPath, "utf8"));
-  const text = weatherMarkdown({ ticketNumber: n, ticketId: ticket.ticketId, digest: chain[i].contentSha256 });
+  const digest = chain[i].contentSha256;
   const target = path.join(weatherDir, `entry-ticket-${slot}.md`);
-  if (existsSync(target) && !force) {
-    // weather is not byte-pinned, so a Windows checkout may hand it back CRLF
-    if (readFileSync(target, "utf8").replace(/\r\n/g, "\n") === text) kept += 1;
-    else {
+  const existing = existsSync(target) ? readFileSync(target, "utf8").replace(/\r\n/g, "\n") : null;
+  // A paper keeps the corpus it was drawn from — even when --force refreshes the
+  // wrapper around it. Re-deriving an old stamp under a larger corpus would move
+  // its sentence, which is the whole thing versioning exists to prevent.
+  const drawnFrom = existing ? corpusNamedIn(existing) || CURRENT_CORPUS : CURRENT_CORPUS;
+  const text = weatherMarkdown({ ticketNumber: n, ticketId: ticket.ticketId, digest, corpusId: drawnFrom });
+  if (existing !== null && !force) {
+    const f = forecastFor(digest, drawnFrom);
+    // Two different faults, reported apart: the forecast itself moving (a real
+    // problem) and the wrapper wording around it differing (expected whenever the
+    // surrounding text is improved, and fixed by --force).
+    const forecastOk = existing.includes(f.line) && existing.includes(`slot ${f.slot} of ${f.of}, corpus \`${f.corpusId}\``);
+    if (!forecastOk) {
       stale.push(slot);
+      kept += 1;
+    } else if (existing === text) {
+      kept += 1;
+      if (drawnFrom !== CURRENT_CORPUS) keptOldCorpus += 1;
+    } else {
+      wording += 1;
       kept += 1;
     }
     continue;
@@ -59,4 +76,4 @@ for (let i = 0; i < chain.length; i++) {
   wrote += 1;
 }
 
-console.log(`weather in ${weatherDir}: wrote ${wrote}, kept ${kept}${stale.length ? `, stale ${stale.join(",")} (left alone; --force rewrites)` : ""}`);
+console.log(`weather in ${weatherDir}: wrote ${wrote}, kept ${kept}${keptOldCorpus ? ` (${keptOldCorpus} drawn from an earlier corpus, left as drawn)` : ""}${wording ? `, wording behind on ${wording} (--force refreshes the wrapper, the forecast already matches)` : ""}${stale.length ? `, FORECAST MOVED on ${stale.join(",")} — left alone, investigate` : ""}`);
