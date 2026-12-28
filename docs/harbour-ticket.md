@@ -44,6 +44,20 @@ One append to a sequence: content digested as `contentSha256`, position as
 statement is *"you were here at this point in relation to the sequence"*. What
 it does not say, each with the mechanism that keeps it that way.
 
+*(Dated note, 2026-12-28 — **what "content digested" means changed for new stamps.**
+Draft v0's five fields are still the content. What the chain hashes is now the exact
+text the ticket file is written as, so a holder running `sha256sum` on the paper in
+their hand gets the link's `contentSha256` back. That rule begins at stamp **011**:
+the first ten links hash the canonical projection instead — the five fields in table
+order, compact JSON — and they will do so forever, because a committed link is never
+rewritten. Sloth's word for the choice was **carry**, and `entrance-milestones.md` M1
+carries the dated correction of the sentence that claimed the bytes already matched.
+`tools/harbour-verify.mjs` computes both readings and names which one a stamp was
+minted under, so nothing about a visit depends on which side of that line the paper
+sits. The reason this is written into §2 rather than left in a commit message: §2 is
+where a reader learns what a stamp claims, and the claim now includes how it can be
+checked at home.)*
+
 - **Not a rank.** It declares no entrance more or less significant than another.
   Chain position is order, not weight, and the distinction is already written
   down: *position is absolute, effect is relative* (`HARBOUR-NOTES.md:458`). So
@@ -242,6 +256,49 @@ which the spike settled as the five fields in table order.)*
 zero, no stamps — says nothing has been recorded yet. It is the same claim §3
 makes about a journey of one point: complete rather than thin. Acta's own log
 chain is there today, and a new sequence would start the same way.
+
+## 2a. What travels beside a stamp, and is never stamped
+
+Added 2026-12-28, after the first real mint. §2 says what a stamp claims; this says
+what leaves the door with it and claims nothing.
+
+Bird wrote ten weather lines for the harbour's visitors on 2026-12-28. Each ticket
+now travels with one of them, in `weather/entry-ticket-NNN.md`, and the door hands the
+same text as a third sibling field beside `entryTicket` and `link`. The words are
+hers; the pick is arithmetic.
+
+- **How a line is chosen.** The first 32 bits of the stamp's own `contentSha256`,
+  modulo the length of the corpus — `tools/bird-weather.mjs`, and
+  `tools/write-weather.mjs` for any stamp that has no file yet. Nothing is decided
+  about a visitor to choose a forecast, and the file states the slot it landed on so
+  anyone can recompute it.
+- **Why it cannot sit inside the ticket.** The line is derived from the digest of the
+  ticket's bytes. Put it in the ticket and those bytes change, which changes the
+  digest, which changes the line. That is not a convention to negotiate; it is why
+  weather is a sibling and not a field.
+- **Why it is not on the chain.** A stamp says you were here at a position, and
+  nothing else (§2). A signed forecast would say the port vouched for the weather,
+  which is a claim about the visitor's world rather than about the sequence — and a
+  harbour that endorses what someone reads on their way out has started grading the
+  visit. So: not hashed, not signed, not referenced by any link. Delete the whole
+  `weather/` folder and every ticket in `tickets/` still verifies exactly as before.
+  Measured that way — the walk runs with the folder removed and reports no change.
+- **Both sides of the byte-rule line get weather.** The derivation reads the stamped
+  digest, which is well-defined whether a stamp was minted on file bytes or on the
+  canonical projection. Stamps 001–010 were backfilled at Sloth's word — *"Let the old
+  ones get weather too"* — so the sixty files match the sixty links.
+- **What it may not do.** Describe, not order. Each file carries the line and then
+  says plainly that it is weather and not a stamp, that the pick was a coin toss and
+  not a reading of the person holding it, and that no visit, reply, note or return is
+  owed. The non-obligation sentence lives in the ticket's `meaning` block (§2), where it
+  has always lived; the weather file repeats it rather than replacing it.
+- **The corpus grows only at the end.** Adding an eleventh line changes which slot a
+  *future* stamp lands on; it must not reorder the ten already written, because a
+  weather file already in a pocket quotes the slot it came from.
+
+This is the first thing the harbour hands out that the harbour does not stand behind.
+That asymmetry is the point, and it is why the weather belongs in this document rather
+than in a footnote on the door.
 
 ## 3. The visitor's journey as a monocoque
 

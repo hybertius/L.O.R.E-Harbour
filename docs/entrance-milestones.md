@@ -250,6 +250,26 @@ Conditions to start — this stage is one coordinated act, not four errands:
      private material in any output file. Selftest still green 19/19. The
      sentence above stands as the record of the hour. Chain and tickets are
      committed local; pushing them is its own gate, as always.)*
+   - *(Dated note, 2026-12-28 — **one claim in the note above was wrong, and the
+     byte rule exists because of it.** *"Every ticket's bytes hash to its link's
+     `contentSha256`"* was measured with the mint's own check, which hashes
+     `serializeTicket(ticket)` — the five canonical fields, compact JSON — on both
+     sides of its comparison. The shipped files are pretty-printed with a trailing
+     newline, so a holder running plain `sha256sum` on a ticket got **0 matches out of
+     10**. The signatures were always valid and the chain never lied about them: what
+     was wrong was describing the mint's self-consistency as though it were the
+     holder's fact. Two sentences said it out loud — `mcp/door.mjs` telling a visitor to
+     *"match the ticket's bytes against the port's chain file"*, and the `.gitattributes`
+     comment saying a ticket's bytes are what its link hashes. Found on 2026-12-28 by
+     walking a bundle copy of the published stack from a plain folder, with no
+     repository, no scratch and no network — the holder-side walk this whole design is
+     supposed to support. Fixed forward, not backwards: from stamp **011** the mint
+     hashes the exact text it writes and re-reads it off disk before the chain is
+     renamed, and 001–010 keep the canonical projection permanently, since a committed
+     link is never rewritten. Sloth chose **carry** over starting a separate chain.
+     `recognizeTicket` and `describeTicketDigests` now report which reading a stamp
+     follows, and the door states it rather than promising one thing and doing another.
+     The note above stands untouched, including the sentence that was wrong.)*
    - *(Dated note, 2026-12-27, same hour — **byte-exactness pinned.** Every
      machine here runs `core.autocrlf=true`, and a fresh clone would otherwise
      check the minted files out as CRLF — altering the ticket bytes that the
