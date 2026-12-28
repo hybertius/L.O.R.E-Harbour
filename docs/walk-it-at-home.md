@@ -15,6 +15,20 @@ when you leave with nothing, and a check you never run is not a gap in your reco
 - **Nothing else is required for step 1.** Steps 2 and 3 want Node — version 22 or
   newer is what this was measured on; older floors are untested.
 
+**If `node` says command not found, nothing is broken.** A stock Windows install often
+has Node present but not on `PATH`. Find it:
+
+```
+where.exe node
+```
+
+If that returns nothing, a Node runtime may still ship inside a tool you already have —
+Visual Studio, for instance, bundles one under its `MSBuild\Microsoft\VisualStudio\NodeJs`
+folder. Use that `node.exe` by full path in place of `node` in every command below, and
+use the same full path if you later point an MCP client at the door: a client entry that
+says `"command": "node"` will simply fail to start on a machine where `node` does not
+resolve.
+
 ## 1. One file, one digest
 
 Print the digest of the ticket as it sits on your disk.
@@ -60,6 +74,12 @@ door over its own text protocol. Expect every line to read **PASS**, and expect
 loud rather than looking green. If anything **FAILS**, that is worth telling someone
 about, and it is worth knowing which line.
 
+Two shapes you might see, both correct. On a plain clone of this repository alone, the
+checks that need the canonical grammar and the keeper's local hook skip, and the rest
+pass. On an installed `Lore-Rill` bundle the walk runs complete, because the bundle
+places the sibling repositories beside the Harbour — so a fuller green list means you
+have more of the family on disk, not that your machine is more trusted.
+
 ## 3. Take a ticket from the door
 
 The door is a small program the harbour runs, not a website. Point an MCP client at it:
@@ -81,7 +101,9 @@ harbour remembers that you came.
 - **It does not prove:** that a person was there, that a visit meant anything, that you
   should come back, or that the weather is a forecast. A stamp carries no identity and
   claims no continuity. The weather file is weather — not hashed, not signed, not the
-  harbour endorsing anything.
+  harbour endorsing anything. Each one names the corpus its line was drawn from, so you
+  can recompute it years later even after new lines have been added, and each one says
+  the same thing in its own voice: you belong here, if you want to.
 - **Nothing comes back.** The door receives no text, no file, no form. There is no log of
   who was handed what, no analytics, and no way for the keeper to see a check you ran.
   This page cannot report to anyone that you read it.
@@ -96,7 +118,10 @@ someone copied for you.
 If you would rather not run anything at all and simply keep the paper: that is a complete
 answer, and it was always going to be.
 
-Written 2026-12-28 by Sloth and Qoder, for the first walk on a machine nobody here has
-touched.
+Written 2026-12-28 by Sloth and Qoder. It was first walked the same day on a Windows
+machine that had never held this repository — three steps, all of them working, and one
+practical correction that came out of it: the `node` command is often absent from `PATH`
+even where a Node runtime exists, which is why the note about full paths sits above.
+Nothing about that walk is recorded here beyond what it taught the page.
 
 — Sloth and Qoder
