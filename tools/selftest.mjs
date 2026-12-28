@@ -5,7 +5,10 @@
 
 import { spawnSync, spawn } from "node:child_process";
 import { createHash } from "node:crypto";
-import { readFileSync, readdirSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { homedir } from "node:os";
+import path from "node:path";
+import { pathToFileURL } from "node:url";
 
 import { MEANING_VERBATIM } from "./harbour-stamp.mjs";
 import { recognizeTicket, verifyStampChain } from "./harbour-verify.mjs";
@@ -13,9 +16,15 @@ import { recognizeTicket, verifyStampChain } from "./harbour-verify.mjs";
 const repo = new URL("../", import.meta.url);
 const localPath = (u) => decodeURIComponent(u.pathname).replace(/^\/([A-Za-z]:)/, "$1");
 let failures = 0;
+let skipped = 0;
 function check(name, ok, detail) {
   console.log(`${ok ? "PASS" : "FAIL"}  ${name}${detail ? `  — ${detail}` : ""}`);
   if (!ok) failures += 1;
+}
+// A skip is said out loud. It is not a pass, and it is not silence.
+function skip(name, why) {
+  skipped += 1;
+  console.log(`SKIP  ${name}  — ${why}`);
 }
 
 // --- A. the meaning block matches the frozen example on disk
@@ -51,32 +60,53 @@ check("E1 tampered ticket is not in the sequence", bad.ok === false && /not in t
 // entry-ticket". The 2026-12-27 KINDS act (Acta-Diurna f00a46a, Acta Diurnas
 // 0890c33, Acta-Three 91e6f2c, plus the on-disk hook change) made acceptance
 // the truth; the assertions moved with it the same evening, at Sloth's word.
-const hook = await import("file:///C:/Users/victo/.qoder/hooks/link-chain-verify.mjs");
-const hookVerdict = await hook.verifyLink(chain[0], trusted);
-check("F1 push-guard hook accepts a trusted entry-ticket link", hookVerdict.ok === true, hookVerdict.why);
-
-const threeSrc = readFileSync("C:/Qoder Workspaces/Acta-Three/src/scripts/link-chain.js", "utf8");
-const three = await import("data:text/javascript;charset=utf-8," + encodeURIComponent(threeSrc));
-let signed = null;
-let signRejection = "";
-try {
-  signed = await three.signLink({ kind: "entry-ticket", content: "x", from: "a", ref: "b" }, await crypto.subtle.generateKey("Ed25519", true, ["sign", "verify"]));
-} catch (e) {
-  signRejection = e.message;
+// The keeper's hook and the sibling Acta-Three copy are looked up, not assumed:
+// $LORE_HOOKS_DIR and $ACTA_THREE override, otherwise the home directory and the
+// folder beside this repository. Anywhere else, the checks say so and move on.
+const hooksDir = process.env.LORE_HOOKS_DIR || path.join(homedir(), ".qoder", "hooks");
+const hookFile = path.join(hooksDir, "link-chain-verify.mjs");
+if (existsSync(hookFile)) {
+  const hook = await import(pathToFileURL(hookFile).href);
+  const hookVerdict = await hook.verifyLink(chain[0], trusted);
+  check("F1 push-guard hook accepts a trusted entry-ticket link", hookVerdict.ok === true, hookVerdict.why);
+} else {
+  skip("F1 push-guard hook accepts a trusted entry-ticket link", `no hook module under ${hooksDir}`);
 }
-check("F2 canonical grammar signs entry-ticket", signed !== null && signed.kind === "entry-ticket", signRejection);
 
-let unknownRejection = "";
-try {
-  await three.signLink({ kind: "typo-kind", content: "x", from: "a", ref: "b" }, await crypto.subtle.generateKey("Ed25519", true, ["sign", "verify"]));
-} catch (e) {
-  unknownRejection = e.message;
+const threeFile = [process.env.ACTA_THREE, localPath(new URL("../Acta-Three", repo))]
+  .filter(Boolean)
+  .map((dir) => path.join(dir, "src", "scripts", "link-chain.js"))
+  .find(existsSync);
+const threeMissing = "no Acta-Three copy found (set $ACTA_THREE)";
+
+if (!threeFile) {
+  skip("F2 canonical grammar signs entry-ticket", threeMissing);
+  skip("F2b canonical grammar still refuses an unknown kind", threeMissing);
+  skip("F3 reader-side kind enforcement rejects a foreign kind in a stamp chain", threeMissing);
+} else {
+  const threeSrc = readFileSync(threeFile, "utf8");
+  const three = await import("data:text/javascript;charset=utf-8," + encodeURIComponent(threeSrc));
+  let signed = null;
+  let signRejection = "";
+  try {
+    signed = await three.signLink({ kind: "entry-ticket", content: "x", from: "a", ref: "b" }, await crypto.subtle.generateKey("Ed25519", true, ["sign", "verify"]));
+  } catch (e) {
+    signRejection = e.message;
+  }
+  check("F2 canonical grammar signs entry-ticket", signed !== null && signed.kind === "entry-ticket", signRejection);
+
+  let unknownRejection = "";
+  try {
+    await three.signLink({ kind: "typo-kind", content: "x", from: "a", ref: "b" }, await crypto.subtle.generateKey("Ed25519", true, ["sign", "verify"]));
+  } catch (e) {
+    unknownRejection = e.message;
+  }
+  check("F2b canonical grammar still refuses an unknown kind", /kind must be one of/.test(unknownRejection), unknownRejection);
+
+  const logLike = await three.signLink({ kind: "log-entry", content: "x", from: "a", ref: "b" }, await crypto.subtle.generateKey("Ed25519", true, ["sign", "verify"]));
+  const mixed = await verifyStampChain([...chain.slice(0, 2), logLike], trusted);
+  check("F3 reader-side kind enforcement rejects a foreign kind in a stamp chain", mixed.ok === false && /not an entry-ticket stamp/.test(mixed.why), mixed.why);
 }
-check("F2b canonical grammar still refuses an unknown kind", /kind must be one of/.test(unknownRejection), unknownRejection);
-
-const logLike = await three.signLink({ kind: "log-entry", content: "x", from: "a", ref: "b" }, await crypto.subtle.generateKey("Ed25519", true, ["sign", "verify"]));
-const mixed = await verifyStampChain([...chain.slice(0, 2), logLike], trusted);
-check("F3 reader-side kind enforcement rejects a foreign kind in a stamp chain", mixed.ok === false && /not an entry-ticket stamp/.test(mixed.why), mixed.why);
 
 // --- G. the entrance: drive the door over stdio, as a 2026-07-28 client would
 const scratchDigest = () => {
@@ -182,5 +212,5 @@ check("G9 default door (no HARBOUR_STACK) hands the committed stack's first stam
 const ticketText = JSON.stringify(tickets[0]);
 check("H1 entry-ticket carries no backup envelope (no format field)", tickets[0].format === undefined && !ticketText.includes("acta-diurna-backup") && !ticketText.includes("acta-diurna-writing"));
 
-console.log(failures === 0 ? "\nAll checks passed." : `\n${failures} check(s) failed.`);
+console.log(failures === 0 ? `\nAll checks passed.${skipped ? ` (${skipped} skipped, stated above)` : ""}` : `\n${failures} check(s) failed.${skipped ? ` ${skipped} skipped.` : ""}`);
 process.exit(failures === 0 ? 0 : 1);
