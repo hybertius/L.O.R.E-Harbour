@@ -287,7 +287,9 @@ hers; the pick is arithmetic.
 - **Both sides of the byte-rule line get weather.** The derivation reads the stamped
   digest, which is well-defined whether a stamp was minted on file bytes or on the
   canonical projection. Stamps 001–010 were backfilled at Sloth's word — *"Let the old
-  ones get weather too"* — so the sixty files match the sixty links.
+  ones get weather too"* — so the sixty files match the sixty links. **[count
+  superseded the same day: one hundred stamps, one hundred papers — see the note at the
+  end of this section]**
 - **What it may not do.** Describe, not order. Each file carries the line and then
   says plainly that it is weather and not a stamp, that the pick was a coin toss and
   not a reading of the person holding it, and that no visit, reply, note or return is
@@ -295,11 +297,31 @@ hers; the pick is arithmetic.
   has always lived; the weather file repeats it rather than replacing it.
 - **The corpus grows only at the end.** Adding an eleventh line changes which slot a
   *future* stamp lands on; it must not reorder the ten already written, because a
-  weather file already in a pocket quotes the slot it came from.
+  weather file already in a pocket quotes the slot it came from. **[superseded the same
+  day by the versioning below — append-only still holds, but growth is now a new corpus id
+  rather than a change of `N`]**
+
+- **The corpus is versioned, not edited.** Sixty papers were drawn while the set held
+  ten lines; a delivery of sixteen came the same day. Growing `N` in place would move
+  45 of those sixty onto a different sentence, which is the same fault the chain refuses
+  for stamps — so each version keeps its own id, every weather file names the one it drew
+  from, and a paper stays recomputable years after the set grows. A reorder is a new
+  version too, never an edit of an old one.
 
 This is the first thing the harbour hands out that the harbour does not stand behind.
 That asymmetry is the point, and it is why the weather belongs in this document rather
 than in a footnote on the door.
+
+*(Dated note, 2026-12-28, later the same day — this section was written while the stack
+held sixty stamps and the corpus held ten lines. Both numbers moved the same day: the
+keeper minted to **one hundred**, and Bird delivered six more lines, taking the current
+corpus to sixteen with the original ten unchanged in order. Two changes to what is said
+above, both deliberate. The bullet about growth is now versioning rather than a warning —
+see the paragraph directly above this note. And the wrapper carries one sentence in the
+file's own voice rather than the weather's: **"you belong here. If you want to."** It is
+said twice, here and in the door's hand-out, on the reasoning that once could be a slip
+and twice is a choice. Sloth's words for the second function of the forecasts, recorded
+that morning and unplaced until now.)*
 
 ## 3. The visitor's journey as a monocoque
 

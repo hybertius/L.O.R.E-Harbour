@@ -352,6 +352,28 @@ Proof: a fresh clone → register → ticket → home-verify walk, run once here
 with the real key's published chain. Qoder green already; one more real
 client would turn "it fits" into "anyone fits".
 
+*(Dated note, 2026-12-28, later the same day — **the second machine happened.** Someone
+who had never held this repository installed the bundle on a Windows box, followed
+`docs/walk-it-at-home.md`, and all three steps worked: ticket 011's file hash equalled its
+chain link, the whole self-test ran with exactly one stated skip, and the door handed
+ticket 001 with its weather line beside it. Nothing was sent back and the folder was not
+written to. The stack reached **one hundred stamps** the same day.
+
+Two findings came out of the walk and both are now in the page. **A stock Windows install
+often has Node present but not on `PATH`** — which turns this stage's item 2 from a blank
+into a constraint: a root `.mcp.json` naming `"command": "node"` would fail to start on
+precisely the machine that proved everything else works, so a shipped entry has to resolve
+the runtime or not ship. And the walk reads differently depending on what sits beside the
+Harbour — a bare clone skips the checks needing a sibling repository or the keeper's hook,
+an installed bundle runs them complete. Fuller green means more of the family on disk, not
+more trust in the machine.
+
+What this stage still owes, unchanged from the list above: item 2 (`.mcp.json`), item 4
+(a `serverInfo` version string and `CHANGELOG.md`), and the proof's final clause — a client
+that is not of this family's making. The walk was run by a visitor with her own machine and
+her own reason, which is what the clause was reaching for; the software she used was still
+the same kind of seat. That distinction stays in the record rather than being smoothed over.)*
+
 ## M3 — Reach: the shim answer in public
 
 Conditions: M2 published, and at least one real attempt from a

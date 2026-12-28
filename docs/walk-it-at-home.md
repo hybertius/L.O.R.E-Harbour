@@ -93,6 +93,29 @@ no reason. It hands back a ticket, the chain link that signs it, and a weather l
 them. Restarting the door hands the same copies out again by design: nothing at the
 harbour remembers that you came.
 
+## What you rely on the first time
+
+Worth saying plainly, because a page about verification that skips this is selling
+something.
+
+Every link in `harbour.chain.json` carries the signer's public key inside it. So a ticket
+tells you **who** signed it with no network, no lookup, and no address to trust — and you
+can check that the key in the chain file and the key in `harbour-public-keys.json` agree,
+and that the chain runs unbroken from its first entry.
+
+What the files cannot prove is that this key is the one the harbour *intends*. Your first
+copy came from wherever you got the files: a clone, an installer, a folder someone handed
+you. That is not a hole in the design, it is the ordinary shape of trusting anything for
+the first time. Two things make it cheap to keep honest afterwards:
+
+- **Keep your own copy** of `harbour-public-keys.json`. If a later visit shows a different
+  key beside the same old stamps, that is worth asking about — a rotation should add a key
+  and keep the old ones, never replace history.
+- **Treat any published address as a convenience, not an anchor.** The chain and the key
+  list are fetchable from the repository, and that is useful for refresh; but nothing you
+  can check at home depends on reaching it. A verification done entirely from the files in
+  front of you is the whole thing, and it is the shape the harbour is built to expect.
+
 ## What this proves, and what it does not
 
 - **It proves:** these bytes were signed by the key in `harbour-public-keys.json` and

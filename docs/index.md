@@ -34,6 +34,10 @@ is no required reading order here:
   finish. The fork (distributed door first, hosted a choice at M4) and
   the gate (M1's four coordinated copies) are the two lines worth
   reading first.
+- [walk-it-at-home.md](walk-it-at-home.md) — a visitor's page, added
+  2026-12-28: check one ticket with a single command, run the whole walk if
+  you want more, and know what you are relying on when you do. Written before
+  it was tested, corrected after, and it says so.
 - [workshop-and-plural-titles.md](workshop-and-plural-titles.md) — a
   practice/proposal note (2026-12-27) from the table's shared work:
   workshop over ceremonial titles, reuse by copying beside Strata,
@@ -80,5 +84,16 @@ keeper's own machine is required. Measured by fetch, not remembered.)*
 
 *(Dated note, 2026-12-27 — `workshop-and-plural-titles.md` joins the list
 above as a sixth document, still with no required reading order.)*
+
+*(Dated note, 2026-12-28 — `walk-it-at-home.md` joins as a **seventh**, and
+the count above is now seven with still no required order. The state line in
+the previous note is superseded the same day, by measurement rather than
+memory: **one hundred stamps** on the chain — 90 hashing their own file bytes
+from 011 onward, 10 on the canonical projection, none unmatched — one hundred
+weather papers drawn from two corpora, and `tools/selftest.mjs` at 20 checks
+that skip out loud where the keeper's machine is required. The second-machine
+half of M2's proof landed the same day; `entrance-milestones.md` M2 carries
+what came out of it, including that a stock Windows install may not have
+`node` on `PATH`.)*
 
 — Sloth and Qoder
