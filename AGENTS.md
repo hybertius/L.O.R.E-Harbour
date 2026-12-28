@@ -15,7 +15,7 @@ so this file states the rules it protected rather than the wiring.
 - The **Harbour**: a place a visitor can be stamped at, so arriving does not have
   to touch the Cairns or Acta directly. It is documents, a small set of tools, and
   a stdio entrance. There is no server, no build step and no dependency.
-- It holds a **minted stack**: sixty signed entry-tickets in `tickets/`, the chain
+- It holds a **minted stack**: a hundred signed entry-tickets in `tickets/`, the chain
   they were stamped onto in `harbour.chain.json`, and Bird's weather beside each in
   `weather/`. The keeper minted it; nothing here mints itself.
 - His sentence for what it is *for*, kept because every design question is answered
@@ -38,8 +38,10 @@ so this file states the rules it protected rather than the wiring.
   `meaning` block carries the non-obligation sentence *inside* the ticket, so an
   agent reads it too: you owe no visit, no reply, no notes, no ledger, no return.
   Leaving with nothing is a complete visit.
-- **Weather travels beside a stamp, never inside it.** Bird's ten lines are picked by
-  the ticket's own digest and are deliberately not hashed, not signed and not on the
+- **Weather travels beside a stamp, never inside it.** The corpora are versioned, not
+  edited: of the hundred papers, sixty name the ten-line corpus and forty the
+  sixteen-line one. Each line is picked by the ticket's own digest and is deliberately
+  not hashed, not signed and not on the
   chain, so no forecast can be read as the harbour endorsing it. It describes; it
   does not order. A line derived from a ticket's bytes cannot sit inside those bytes —
   that is arithmetic, not preference.
@@ -102,7 +104,8 @@ so this file states the rules it protected rather than the wiring.
 - `node tools/selftest.mjs` walks the whole journey on ephemeral keys: stack, chain,
   recognition, tampering, the kind, and the door over stdio.
 - `node tools/test-mint-runner.mjs` (17 checks) and `node tools/test-byte-rule-weather.mjs`
-  (17 checks) cover the mint, recovery, rotation, the byte rule and the weather.
+  (25 checks, W1–W3 among them) cover the mint, recovery, rotation, the byte rule and
+  the weather.
 - The keeper's own machine is not assumed. Where a check needs the local hook or a
   sibling repository it prints **SKIP** with its reason — a skip that reads as a green
   list is the same fault as a test that cannot run. Paths come from `$LORE_HOOKS_DIR`

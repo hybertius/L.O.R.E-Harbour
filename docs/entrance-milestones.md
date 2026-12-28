@@ -331,6 +331,8 @@ Work this stage must include, each one fixing a spike shortcut recorded in
 4. **A door version string** in `serverInfo`, and a short `CHANGELOG.md` —
    the house rule, dated notes beside, never over.
    **[not done — `serverInfo` still reads `0.0.1-spike`]**
+   *(Dated note, 2026-12-28, later thread: `serverInfo` updated to `2026.12.28`, matching the
+   release tag — the version half of item 4 is done; the `CHANGELOG.md` half is not.)*
 5. **Empty-stack behaviour left as measured**: the honest "leaving with
    nothing is a complete visit" answer, not an error.
 
@@ -373,6 +375,11 @@ What this stage still owes, unchanged from the list above: item 2 (`.mcp.json`),
 that is not of this family's making. The walk was run by a visitor with her own machine and
 her own reason, which is what the clause was reaching for; the software she used was still
 the same kind of seat. That distinction stays in the record rather than being smoothed over.)*
+
+*(Dated note, 2026-12-28, later the same day, at Sloth's plainer wording: **"It can't be
+finished until a visitor arrives and does a walk uninstructed."** No seat at this table can
+close the clause, because every seat here is known to the door already. The stage waits for
+a stranger's walk by nature, not by task.)*
 
 ## M3 — Reach: the shim answer in public
 

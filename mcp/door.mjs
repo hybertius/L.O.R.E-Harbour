@@ -23,7 +23,7 @@ import { fileURLToPath } from "node:url";
 import { ticketDigestReadings } from "../tools/harbour-verify.mjs";
 
 const PROTOCOL_VERSION = "2026-07-28";
-const SERVER_INFO = { name: "lore-harbour-door", version: "0.0.1-spike" };
+const SERVER_INFO = { name: "lore-harbour-door", version: "2026.12.28" };
 
 // Where the stack is read from, in order of trust:
 //   1. $HARBOUR_STACK (a folder holding harbour.chain.json, tickets/, weather/)
