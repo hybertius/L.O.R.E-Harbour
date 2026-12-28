@@ -62,9 +62,13 @@ so this file states the rules it protected rather than the wiring.
 - Public on GitHub at `github.com/hybertius/L.O.R.E-Harbour`. **Pages is off**; a
   served address is undecided. `origin` over HTTPS.
 - `.gitignore` keeps `scratch/` (ephemeral keys and spike chains — never trusted
-  material), `docs/Coworking Docs/` (local working notes, published only if Sloth
-  chooses), and every private-key shape. **Private keys never enter this folder**, and
-  the verifier modules hold no signing code at all.
+  material) and every private-key shape. The working notes are kept further out than
+  an ignore rule: since 2026-12-28 the Coworking Docs live in a `Docs` folder beside
+  the repositories, inside no repository at all, so nothing they hold can be committed
+  or exported by accident — including the keeper's own hook-review copies. The old
+  `docs/Coworking Docs/` ignore line stays, as a standing guard against them creeping
+  back in. **Private keys never enter this folder**, and the verifier modules hold no
+  signing code at all.
 - The door is `mcp/door.mjs`, a stdio process the keeper runs. It is the only thing
   here that speaks MCP; the tickets and the chain are plain files and leave identically
   through any transport.

@@ -50,4 +50,6 @@ Desktop.ini
 scratch/
 
 # Coworking working notes: local drafts — published later only if Sloth chooses
+# Dated 2026-12-28: the folder moved out of every repository, to a Docs folder beside
+# them. The rule stays as a guard against it creeping back in.
 docs/Coworking Docs/
