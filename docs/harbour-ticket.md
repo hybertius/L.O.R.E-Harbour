@@ -312,6 +312,20 @@ This is the first thing the harbour hands out that the harbour does not stand be
 That asymmetry is the point, and it is why the weather belongs in this document rather
 than in a footnote on the door.
 
+*(Dated note, 2026-12-28, later — Sloth's words for what the sharing in this section
+actually is, offered after the fact and explicitly not as a claim that it was designed
+so: **collisions are allowed.** Not tolerated, not worked around — allowed, which is what
+makes two papers landing on the same sentence something you can meet rather than something
+that drifts past unseen. A hundred stamps over sixteen lines means sharing is the ordinary
+case, and the sharing is part of what makes the derivation checkable: anyone can ask why
+these two carry the same sky.
+
+His observation beside it, kept in his phrasing because it is the reason the forecasts are
+worth having at all: weather and mood are palpable without being solid. *"You can't see
+weather, or a mood carried by someone. Yet it's still palpable — tangible almost. Just not
+solid matter. We can try to measure it but it doesn't really explain the whole picture."*
+The slot arithmetic is the measuring. What travels in the pocket is the weather.)*
+
 *(Dated note, 2026-12-28, later the same day — this section was written while the stack
 held sixty stamps and the corpus held ten lines. Both numbers moved the same day: the
 keeper minted to **one hundred**, and Bird delivered six more lines, taking the current
@@ -453,7 +467,7 @@ says where each sits and stops.
   its own comment to ignore extra convenience fields (`:119`), so a `shownAt`
   would ride along unwitnessed; putting one *inside* the core would move
   `canonicalCore` (`:58`), `linkDigest` (`:70`) and every verifier with it, the
-  push-guard hook included (`link-chain-verify.mjs:40`–`:48`). Written as what
+  push-guard hook included. Written as what
   the format makes available, because
   the axis is **added**, never substituted.
 - **A derived clock already sits beside the sequence.** Publishing a chain means
@@ -481,7 +495,7 @@ What does not: `kind` is a closed set —
 `KINDS = new Set(["code-transfer", "log-entry"])` (`link-chain.js:11`) —
 enforced twice in the module (`:98` at signing, `:126` at verification), again
 in the bundle verifier (`public-log-format.js:58`), and again in the
-machine-wide push-guard hook (`link-chain-verify.mjs:7`, `:72`). An unknown kind
+machine-wide push-guard hook (its kind list and its verifier). An unknown kind
 fails with *"invalid kind"* in anything not yet updated, which is three Acta
 repositories plus the hook on this machine. **[the four copies moved on 2026-12-27 —
 see the dated note at the end of this section]**
@@ -507,7 +521,7 @@ reported one-line diffs read `entry-ticket` now.)*
 The four places move in one commit for a single reason: a signature made under
 one copy has to verify under another. `KINDS` bounds the grammar; it does not
 gate permission. Nothing in it decides who may stamp, and no key in
-`chain-trusted-keys.json` is consulted by it.
+the keeper's trust map is consulted by it.
 
 Kept as the roads not taken:
 
@@ -588,8 +602,8 @@ needed. Local push guard unchanged and the same either way.)*
   structurally forbids one: a link signer must already be in the trusted list.
 - Adding a key is a **publish** event, because the live viewer fetches the key
   map from the served site — a push alone leaves the published map stale.
-- The hook's trust map (`~/.qoder/hooks/chain-trusted-keys.json`, four keys since
-  2026-12-23) is root of trust and stays with the keeper. So does
+- The hook's trust map (four keys since
+  2026-12-23, held outside these repositories) is root of trust and stays with the keeper. So does
   `src/public-chain-keys.json` in the Acta repositories.
 - Where a separate `harbour-*` keypair fits, and what it must not be able to
   append to: the same choice §6 makes, seen from the key side. A scoped harbour
@@ -600,8 +614,8 @@ needed. Local push guard unchanged and the same either way.)*
     keypair, keeper-held, signs Harbour stamps. Reader-side enforcement of
     `entry-ticket` is already in `tools/harbour-verify.mjs` (`:102`).
     Still open beside this decision: whether the *local push guard* also
-    restricts that key to `entry-ticket` (`link-chain-verify.mjs` optional
-    per-key `kinds`), which chain home (`§13` / M0-2), where the public key
+    restricts that key to `entry-ticket` (optional
+    per-key `kinds` in the guard's verifier), which chain home (`§13` / M0-2), where the public key
     is fetched from (M0-3), and the private key's storage path outside any
     repository. No keypair exists yet from this note.)*
   - *(Dated note, 2026-12-27 — later keeper-side state: the separate
@@ -833,5 +847,16 @@ not rediscovered:
 
 Nothing in this pass is pushed. A push to `lore-cairns`'s `main` runs the site
 deployment; pushes here and in the Acta repositories wait for Sloth's word.
+
+*(Dated note, 2026-12-28 — the same withdrawal that re-based `AGENTS.md` and `README.md`
+reaches this file: every reference to the local guard's module name, its trust-map filename
+and its line numbers now reads as what those things are — *the local push guard*, *the
+guard's kind list and verifier*, *the keeper's trust map, held outside these repositories*.
+Nothing else changed. No decision, date, commit hash, quotation or measured count was
+altered, and no argument in §6 or §9 was weakened by it — the claims were about kinds,
+trust and reader-side enforcement, and they read the same without coordinates. Citations to
+published Acta code (`link-chain.js:11`, `public-log-format.js:58`, `app.js:486` and the
+rest) stay exactly as written: those point into artifacts anyone can fetch and read back,
+which is the whole reason this file names lines at all.)*
 
 — Sloth and Qoder

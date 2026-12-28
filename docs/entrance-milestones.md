@@ -44,14 +44,14 @@ and recorded beside what it touches (`AGENTS.md` open list,
    - *(Dated note, 2026-12-27 — **decided by Sloth: a new `harbour-*` key**
      ("A new harbour key it is", 2026-12-27), keeper-held and used only by
      the keeper's mint — not a visitor key. Riding neighbours still open:
-     kind-scoping this key at the local push guard (`link-chain-verify.mjs`)
+     kind-scoping this key at the local push guard
      vs leaving the hook kind-blind; key custody path outside every repo;
      M0-2 chain home, M0-3 public-key location, M0-4 shim. Nothing generated
      or added to any trust map by this line.)*
    - *(Dated note, 2026-12-27, later — **kind-scoping decided by Sloth** for the
      new `harbour-*` key at the local push guard (Sloth's words: "kind scoped"):
      the `harbour-*` key is to be allowed to sign **`entry-ticket` only** at the
-     push gate (`link-chain-verify.mjs`), via optional per-key `kinds` while
+     push gate, via optional per-key/ `kinds` while
      plain string entries keep their current behaviour. **Decision recorded
      only — not yet implemented or tested**: Sloth instructed that the others
      weigh in before moving. Implementation and temporary-key tests come after
@@ -81,8 +81,8 @@ and recorded beside what it touches (`AGENTS.md` open list,
      immediately with no site publish step.)*
    - *(Dated note, 2026-12-27, beside the stale *"whose guard the chain's
      pushes fall under"* clause above — original kept: on this machine the
-     same local push guard and the same `chain-trusted-keys.json` check
-     every pushed repo (`push-guard.mjs:25`, `:335`, `:339`, `:414`–`:419`),
+     same local push guard and the same trust map check
+     every pushed repository from this machine,
      so chain home does **not** change which local guard checks the chain.
      Chain home decides which project maintains and hosts the chain and
      where visitors fetch it; project-specific release gates still apply.
@@ -160,19 +160,19 @@ Conditions to start — this stage is one coordinated act, not four errands:
 
 1. **The four `KINDS` copies** gain `entry-ticket` — one line each in three
    Acta repos' `src/scripts/link-chain.js:11` and the hook's
-   `link-chain-verify.mjs:7`, committed together, pushed before any stamped
+   the guard's own kind list, committed together, pushed before any stamped
    chain goes anywhere: while any copy refuses, the machine-wide guard fails
    a pushed `*.chain.json` that carries the kind, and **no marker lifts
-   chain verification** (`push-guard.mjs:427`). The Acta pushes each need
+   chain verification**. The Acta pushes each need
    their own markers; `Acta-Diurna` sits under the edit guard for its
    source change; siblings are SHA-1, so the Harbour's git speaks only to
    `Acta-Three`, and content travels to the rest as patch bytes.
    - *(Dated note, 2026-12-27 — **the local act landed the same evening**: on
      Sloth's "Go ahead. 1-3." after Luna's weigh-in, `entry-ticket` is in all
      four copies — Acta-Diurna `f00a46a`, Acta Diurnas `0890c33`, Acta-Three
-     `91e6f2c`, and the on-disk `link-chain-verify.mjs:7`. Dated notes sit
+     `91e6f2c`, and the guard's own kind list on disk. Dated notes sit
      beside each repo's stale "grammar is unchanged" bullet; the hook change is
-     logged in `hooks/CHANGES.md`. Measured: all five suites 117/117 in each
+     logged in the guard's own dated change log. Measured: all five suites 117/117 in each
      Acta repo, and an end-to-end loop 5/5 (this grammar signs an
      `entry-ticket`, the live hook verifies it, a scoped `["entry-ticket"]`
      trust entry now validates and still refuses `log-entry`, digests agree).
@@ -281,8 +281,8 @@ Conditions to start — this stage is one coordinated act, not four errands:
      Qoder before any push; added on Sloth's word with Luna's read invited.)*
 4. *(Added 2026-12-27 by Sloth's kind-scoping decision, on Threadkeeper Luna's
    weigh-in)* **Local hook kind-scoping implemented and proven before any
-   real chain moves.** Optional per-key `kinds` in `~/.qoder/hooks/link-chain-verify.mjs`
-   (`trustedMap` + `verifyLink`; plain string values keep all allowed kinds).
+   real chain moves.** Optional per-key `kinds` in the local guard's verifier
+   (both functions that read the trust map; plain string values keep all allowed kinds).
    Proved on temporary keys first, with the live `KINDS` untouched until item 1:
    (a) plain-string behaviour unchanged; (b) malformed or empty/missing `kinds`
    fails closed and reports its label — never falls back to flat trust;
@@ -291,7 +291,7 @@ Conditions to start — this stage is one coordinated act, not four errands:
    merged by order; (d) in a temporary copy of the verifier carrying
    `entry-ticket` in `KINDS`, the same test key signs a valid `log-entry` that
    passes while unscoped, then fails once scoped to `entry-ticket`, while its
-   valid `entry-ticket` link passes. Live `chain-trusted-keys.json` gains its
+   valid `entry-ticket` link passes. The live trust map gains its
    scoped `harbour-*` public key entry only with Sloth's approval, alongside
    item 1's coordinated `KINDS` move.
 
@@ -429,5 +429,16 @@ packaging what already measures green. M3–M5 are choices, not chores. The
 conditions were never the missing thing; what they were waiting on is the
 same list `AGENTS.md` has carried since the documents pass, now with each
 item's neighbours finally measured.
+
+*(Dated note, 2026-12-28 — the local keeper tooling's coordinates are out of this file.
+Where it named the guard's module, its two internal functions, its trust-map filename, or
+line numbers inside any of them, those now read *the local push guard*, *the guard's kind
+list*, *the keeper's trust map*, *the guard's own dated change log*. No decision, date,
+commit hash or measured count in this document was altered, and nothing was removed: the
+sentences say what they said. The change is part of the same withdrawal that re-based
+`AGENTS.md` and `README.md` — a repository needs the rule and the record, not the wiring of
+a control that lives on one machine. Citations to **published** code in the Acta
+repositories keep their `file:line` anchors deliberately: those are read-back pointers into
+artifacts anyone can open, which is not the same thing.)*
 
 — Sloth and Qoder

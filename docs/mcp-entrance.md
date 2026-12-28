@@ -112,7 +112,7 @@ the door says which.)*
    event, not just a push.
    - *(Dated note, 2026-12-27 — decided by Sloth: a separate `harbour-*` key
      (M0-1), keypair already generated and held outside repos. The local hook
-     `chain-trusted-keys.json` entry will be **kind-scoped** to `entry-ticket`
+     trust map entry will be **kind-scoped** to `entry-ticket`
      (not yet added). Acta's published `public-chain-keys.json` needs this key
      only if Acta's live viewer is meant to verify Harbour chains — holder
      verification reads the published key list file directly and uses neither
@@ -305,5 +305,12 @@ Evidence paths: `tools/selftest.mjs` (18/18, 2026-12-25 — see the note above),
 isolated contexts (2026-12-25), the 2026-07-28 changelog and lifecycle pages
 (read the same day), this App's `manage_app_mcp` configuration schema, and
 Cloudflare's changelog for Agents SDK v0.20.0.
+
+*(Dated note, 2026-12-28 — one reference in this file named the keeper's trust-map file by
+filename; it now reads *the trust map*. Same withdrawal as `AGENTS.md`, `README.md` and the
+other two working documents: the local guard's file names and line numbers are out, every
+decision, measurement and date stands, and the distinction this file draws between holder
+verification and the keeper's trust map is unchanged — if anything it reads cleaner without
+a path in the middle of it.)*
 
 — Sloth and Qoder
