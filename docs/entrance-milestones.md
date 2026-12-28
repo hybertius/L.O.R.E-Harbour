@@ -246,7 +246,8 @@ Conditions to start — this stage is one coordinated act, not four errands:
      `harbour-*` entry (trusted for `entry-ticket` only, key identical to the
      canonical `harbour-public-keys.json`): genesis→head intact, every link
      `kind=entry-ticket` and `from=L.O.R.E.-Harbour`, every ticket's bytes hash
-     to its link's `contentSha256`, issued-by carries the keeper's period, no
+     to its link's `contentSha256` **[this clause was wrong — read the 2026-12-28 note
+     below before relying on it]**, issued-by carries the keeper's period, no
      private material in any output file. Selftest still green 19/19. The
      sentence above stands as the record of the hour. Chain and tickets are
      committed local; pushing them is its own gate, as always.)*
@@ -310,24 +311,41 @@ Proof to finish:
 
 Conditions: M1 done; the repo's README becomes the visitor's front door
 (say what the entrance is, how to register the stdio copy, how to verify —
-in the same non-obligation voice the ticket already carries).
+in the same non-obligation voice the ticket already carries)
+**[the README half landed 2026-12-28 — see the dated note at the end of this stage]**.
 
 Work this stage must include, each one fixing a spike shortcut recorded in
 `mcp-entrance.md` §2:
 
 1. **The door takes its stack path as an argument**, not a hard-coded
-   `../scratch/`.
+   `../scratch/`. **[done 2026-12-28 — dated note below]**
 2. **A shipped client entry** (`.mcp.json` at the repo root) so a cloning
-   visitor's client finds the door without instructions.
+   visitor's client finds the door without instructions. **[not done]**
 3. **The holder's verifier travels**: `tools/harbour-verify.mjs` is already
    browser-pure, so the release adds a small page or CLI wrapper and one
    paragraph saying what it checks and what it cannot — one file, one
    digest, no server, no lookup of anyone else's entries
    (`harbour-ticket.md` §2's recognition rule).
+   **[partly: the verifier now travels inside the `Lore-Rill` dist and a plain
+   folder; the page or CLI wrapper is not built]**
 4. **A door version string** in `serverInfo`, and a short `CHANGELOG.md` —
    the house rule, dated notes beside, never over.
+   **[not done — `serverInfo` still reads `0.0.1-spike`]**
 5. **Empty-stack behaviour left as measured**: the honest "leaving with
    nothing is a complete visit" answer, not an error.
+
+*(Dated note, 2026-12-28 — part of this stage landed the day the first fifty extra
+stamps were minted. The door resolves its stack in order: `$HARBOUR_STACK`, then the
+repository root, then `scratch/` — which also fixed a worse fault than the milestone
+recorded, because `scratch/` is gitignored, so the door as published could not start at
+all and the local copy was handing spike tickets signed by a throwaway key. It now hands
+Bird's weather as a third sibling field, absent-safe, and states which digest rule the
+stamp in hand follows instead of promising one thing and doing another. The README was
+retired whole to `docs/Retired docs/README-2026-12-28.md` and re-based as a visitor's
+front door, verification command included. Items 2 and 4 are untouched, and the stage's
+proof is closer but not met: a bundle copy was walked offline from a plain folder and
+the installed dist verifies at home, which is the second-machine half — what is still
+missing is a stranger's client arriving through a fresh clone.)*
 
 Proof: a fresh clone → register → ticket → home-verify walk, run once here
 (works today in shape) and once on a second machine, on the public repo,

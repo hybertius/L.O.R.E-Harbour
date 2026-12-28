@@ -4,7 +4,8 @@ Plain facts about a stamp, the sequence it joins, and the Acta Diurna logic it
 borrows. Written 2026-12-25 by Sloth and Qoder.
 
 It describes an intention, not a built thing: nothing here is coded, nothing is
-pushed, and the wording is a first draft meant to be worked on in place. Where a
+pushed **[both superseded within the day — see the 2026-12-27 note below]**, and the
+wording is a first draft meant to be worked on in place. Where a
 claim rests on code, the file and line are named so anyone can read it back.
 Anchors were checked against `Acta-Diurna` and `Acta-Three` at their committed
 HEAD on 2026-12-25, and against the Cairns notes at
@@ -368,7 +369,8 @@ in `lore-cairns/README.md:23`, in the gallery's `README.md:11` and `AGENTS.md:45
 and as a header pill in Acta's own `docs/reader-routes.md:12`. A harbour is a
 landing place in ordinary English and the two words must not be used for each
 other.
-This repository's own `README.md` currently says **Port**; whether it becomes
+This repository's own `README.md` currently says **Port** **[superseded the same day —
+see the 2026-12-25 note below, and the 2026-12-28 re-base]**; whether it becomes
 Harbour is in §13, and no word for a connection is settled by this file.
 
 *(Dated note, 2026-12-25 — Sloth's word arrived: **Harbour**, and `README.md`
@@ -459,7 +461,8 @@ enforced twice in the module (`:98` at signing, `:126` at verification), again
 in the bundle verifier (`public-log-format.js:58`), and again in the
 machine-wide push-guard hook (`link-chain-verify.mjs:7`, `:72`). An unknown kind
 fails with *"invalid kind"* in anything not yet updated, which is three Acta
-repositories plus the hook on this machine.
+repositories plus the hook on this machine. **[the four copies moved on 2026-12-27 —
+see the dated note at the end of this section]**
 
 **The move is to add the approved value to the set.** `kind` is a field, so this
 is one line in each of four copies of the same grammar — not a format to invent
@@ -500,6 +503,18 @@ because `verifyLink` tests *trusted* rather than *kind* (`:133`), any remainder
 is reader-side policy that has to be stated rather than assumed. Nothing here is
 about the log chain needing defending or saving; no such intention was ever
 present. A stamp means one thing.
+
+*(Dated note, 2026-12-28 — the closed-set description above is the pre-M1 world, kept as
+written. On 2026-12-27 the M1 act put `entry-ticket` into all four copies together —
+Acta-Diurna `f00a46a`, Acta Diurnas `0890c33`, Acta-Three `91e6f2c`, and the local hook —
+so the sentence naming "three Acta repositories plus the hook" as still refusing describes
+nothing on this machine any more, and `tools/selftest.mjs` section F now asserts
+*acceptance* where it once asserted refusal. Sixty real stamps have been minted onto the
+kind since. What §6 argued for is unchanged and is the reason the act was worth one line
+in four places: a distinct `kind` states what a stamp can be read as, and because
+`verifyLink` tests *trusted* rather than *kind*, the reader still has to enforce the other
+half — which is what `verifyStampChain` does, refusing any foreign kind inside a stamp
+chain.)*
 
 ## 7. The mapping table
 
@@ -690,7 +705,10 @@ a spike in the Harbour repository rather than in Acta:
 walks the journey on ephemeral keys and is the evidence. §6's claim held under
 it: the canonical grammar refuses to *sign* an `entry-ticket`, and the
 push-guard verifier rejects one today with "invalid kind". None of the four
-canonical copies was edited; nothing is committed or pushed.)*
+canonical copies was edited; nothing is committed or pushed. **[all three clauses were
+true only for that day: the four copies moved on 2026-12-27, the chain and tickets are
+committed and pushed, and section F of the selftest now asserts acceptance — see §6's
+2026-12-28 note and `entrance-milestones.md` M1.])*
 
 *(Dated note, 2026-12-25, later the same day — Sloth pointed the Markdown side
 at the Acta Diurna iterations: the document `observations-template.md` sketches

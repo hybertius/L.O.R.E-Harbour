@@ -67,7 +67,16 @@ or pushed.)*
 
 *(Dated note, 2026-12-27 — the later passes landed the same evening: the
 starter kit and milestones are committed and pushed, `main` level with
-`origin/main` at `2b4aa06` (re-measured by fetch today).)*
+`origin/main` at `2b4aa06` (re-measured by fetch today). **[superseded —
+see the 2026-12-28 note below.]**)*
+
+*(Dated note, 2026-12-28 — the map above is still six documents, and the
+state line is now: sixty entry-tickets, sixty weather files and a sixty-link
+chain are committed and pushed; `README.md` has been re-based as a visitor's
+front door and its previous version is the first resident of
+`docs/Retired docs/`; `harbour-ticket.md` gained §2a for what travels beside
+a stamp; and `tools/selftest.mjs` runs twenty checks, printing SKIP where the
+keeper's own machine is required. Measured by fetch, not remembered.)*
 
 *(Dated note, 2026-12-27 — `workshop-and-plural-titles.md` joins the list
 above as a sixth document, still with no required reading order.)*
