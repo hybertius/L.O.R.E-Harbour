@@ -88,7 +88,13 @@ const scratchDigest = () => {
 };
 
 const waiters = new Map();
-const door = spawn(process.execPath, [localPath(new URL("mcp/door.mjs", repo))], { stdio: ["pipe", "pipe", "inherit"] });
+// The door reads $HARBOUR_STACK first, then the repository root, then scratch/.
+// This section tests door mechanics on the spike's ephemeral scratch stack, so
+// it says so; G9 below checks the default path (the committed stack) instead.
+const door = spawn(process.execPath, [localPath(new URL("mcp/door.mjs", repo))], {
+  stdio: ["pipe", "pipe", "inherit"],
+  env: { ...process.env, HARBOUR_STACK: localPath(new URL("scratch", repo)) },
+});
 let buf = "";
 door.stdout.on("data", (chunk) => {
   buf += chunk;
@@ -145,6 +151,32 @@ check("G7 request without a _meta version gets UnsupportedProtocolVersion", noMe
 
 door.kill();
 check("G8 the door wrote nothing (scratch byte-identical after hand-outs)", beforeDoor === scratchDigest());
+
+// --- G9. without HARBOUR_STACK the door reads the committed stack in the repo root
+const rootChain = JSON.parse(readFileSync(new URL("harbour.chain.json", repo), "utf8"));
+const rootTicket1 = JSON.parse(readFileSync(new URL("tickets/entry-ticket-001.json", repo), "utf8"));
+const rootWeather1 = readFileSync(new URL("weather/entry-ticket-001.md", repo), "utf8");
+const rootEnv = { ...process.env };
+delete rootEnv.HARBOUR_STACK;
+const door2 = spawn(process.execPath, [localPath(new URL("mcp/door.mjs", repo))], { stdio: ["pipe", "pipe", "inherit"], env: rootEnv });
+const firstReply = await new Promise((res) => {
+  let b2 = "";
+  door2.stdout.on("data", (chunk) => {
+    b2 += chunk;
+    const nl = b2.indexOf("\n");
+    if (nl >= 0) res(JSON.parse(b2.slice(0, nl)));
+  });
+  setTimeout(() => res(null), 5000);
+  door2.stdin.write(JSON.stringify({
+    jsonrpc: "2.0", id: "r1", method: "tools/call",
+    params: { name: "take-ticket", arguments: {}, _meta: { "io.modelcontextprotocol/protocolVersion": "2026-07-28" } },
+  }) + "\n");
+});
+door2.kill();
+const handed = firstReply?.result?.structuredContent;
+check("G9 default door (no HARBOUR_STACK) hands the committed stack's first stamp with its weather",
+  handed?.entryTicket?.ticketId === rootTicket1.ticketId && handed?.link?.contentSha256 === rootChain[0].contentSha256 && handed?.birdWeather === rootWeather1,
+  JSON.stringify({ ticket: handed?.entryTicket?.ticketId === rootTicket1.ticketId, link: handed?.link?.contentSha256 === rootChain[0].contentSha256, weather: typeof handed?.birdWeather }));
 
 // --- H. the ticket is not an Acta backup, by shape (parseBackup gate at app.js:459)
 const ticketText = JSON.stringify(tickets[0]);

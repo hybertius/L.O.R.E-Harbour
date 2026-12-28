@@ -21,6 +21,46 @@ export function serializeTicket(ticket) {
   return JSON.stringify(out);
 }
 
+// The text a ticket file is written as. From the first stamp minted after
+// 2026-12-28 this is what the chain hashes, so "one file, one digest" holds on
+// its own terms. The ten stamps before it hash serializeTicket() instead and
+// always will — a committed link is never rewritten (carry, Sloth's word).
+export function ticketFileText(ticket) {
+  return JSON.stringify(ticket, null, 2) + "\n";
+}
+
+// Both readings of one ticket, by name. A holder asks this rather than guessing
+// which rule a given stamp was minted under; pass the raw file text to keep the
+// reading honest about the bytes actually on disk (CRLF included).
+export async function ticketDigestReadings(ticketOrText) {
+  const text = typeof ticketOrText === "string" ? ticketOrText : ticketFileText(ticketOrText);
+  let parsed = typeof ticketOrText === "string" ? null : ticketOrText;
+  if (!parsed && typeof ticketOrText === "string") {
+    try { parsed = JSON.parse(ticketOrText); } catch { /* not JSON: file bytes only */ }
+  }
+  const fileBytes = await contentSha256(text);
+  const projection = parsed ? await contentSha256(serializeTicket(parsed)) : null;
+  return { fileBytes, projection };
+}
+
+// Which reading each link in a stack was minted under, as counts and per index.
+export async function describeTicketDigests(chain, ticketTexts, trustedPublicKeys) {
+  const per = [];
+  for (let i = 0; i < chain.length; i++) {
+    const { fileBytes, projection } = await ticketDigestReadings(ticketTexts[i]);
+    const byBytes = fileBytes === chain[i].contentSha256;
+    const byProjection = projection !== null && projection === chain[i].contentSha256;
+    per.push({ index: i + 1, fileBytes: byBytes, projection: byProjection, reading: byBytes ? (byProjection ? "both" : "ticketFileBytes") : byProjection ? "canonicalProjection" : "neither" });
+  }
+  return {
+    links: chain.length,
+    fileBytesMatch: per.filter((p) => p.fileBytes).length,
+    projectionMatch: per.filter((p) => p.projection).length,
+    neither: per.filter((p) => p.reading === "neither").length,
+    per,
+  };
+}
+
 function toBytes(data) {
   return typeof data === "string" ? new TextEncoder().encode(data) : new Uint8Array(data);
 }
@@ -136,17 +176,26 @@ export async function verifyStampChain(links, trustedPublicKeys) {
 export async function recognizeTicket(ticket, chain, trustedPublicKeys) {
   const chainCheck = await verifyStampChain(chain, trustedPublicKeys);
   if (!chainCheck.ok) return { ok: false, why: `chain: ${chainCheck.why}` };
-  const digest = await contentSha256(serializeTicket(ticket));
-  const index = chain.findIndex((link) => link.contentSha256 === digest);
-  if (index === -1) return { ok: false, why: "ticket digest is not in the sequence", digest };
+  const { fileBytes, projection } = await ticketDigestReadings(ticket);
+  let digest = fileBytes;
+  let reading = "ticketFileBytes";
+  let index = chain.findIndex((link) => link.contentSha256 === fileBytes);
+  if (index === -1 && projection !== null && projection !== fileBytes) {
+    index = chain.findIndex((link) => link.contentSha256 === projection);
+    if (index !== -1) { digest = projection; reading = "canonicalProjection"; }
+  }
+  if (index === -1) return { ok: false, why: "ticket digest not in the sequence (neither its own file bytes nor the canonical projection match)", digest: fileBytes, reading };
   const link = chain[index];
+  let fields = ticket;
+  if (typeof ticket === "string") { try { fields = JSON.parse(ticket); } catch { fields = null; } }
   return {
     ok: true,
     digest,
+    reading,
     index,
     entryDigest: await linkDigest(link),
     position: index + 1,
     ofCount: chain.length,
-    prevFieldsAgree: ticket.prevSha256 === link.prevSha256,
+    prevFieldsAgree: fields ? fields.prevSha256 === link.prevSha256 : null,
   };
 }

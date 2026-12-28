@@ -10,7 +10,7 @@
 // envelope's — minted equal, asserted at signing.
 
 import { ENTRY_TICKET_KIND, signLink } from "./harbour-grammar.mjs";
-import { serializeTicket, TICKET_FIELDS } from "./harbour-verify.mjs";
+import { serializeTicket, TICKET_FIELDS, ticketFileText } from "./harbour-verify.mjs";
 
 // Draft v0's meaning block, verbatim. The selftest checks this string against
 // docs/ticket-example.json so drift is caught rather than trusted.
@@ -76,4 +76,29 @@ export async function mintStack({ count, issuedBy, from, ref }, keyPair) {
     prev = stamp.link.linkDigest;
   }
   return stamps;
+}
+
+// The byte rule, carried forward from 2026-12-28: the content that gets hashed
+// and signed is exactly the text the ticket file is written as, so a holder's
+// plain sha256 of the file equals the chain's contentSha256 — the sentence the
+// door tells visitors becomes true of its own bytes. mintStamp above stays on
+// the canonical projection, which is what the first ten links can only ever be.
+// Pass `text` when adopting a file that is already on disk: its preserved bytes
+// are the stamped content, not a re-serialisation of them.
+export async function mintStampFileBytes({ issuedBy, ticketId, prevSha256, from, ref, text }, keyPair) {
+  const ticket = buildTicket({ issuedBy, ticketId, prevSha256 });
+  assertDraftV0Shape(ticket);
+  const content = text ?? ticketFileText(ticket);
+  const link = await signLink(
+    {
+      kind: ENTRY_TICKET_KIND,
+      content,
+      from: from || issuedBy,
+      ref: ref || ticket.ticketId,
+      prevSha256,
+    },
+    keyPair,
+  );
+  if (link.prevSha256 !== ticket.prevSha256) throw new Error("envelope and content prevSha256 disagree");
+  return { ticket, link, text: content };
 }

@@ -107,6 +107,25 @@ and recorded beside what it touches (`AGENTS.md` open list,
      and `.../harbour-public-keys.json`. This finishes M0-3's location and
      filenames; JSON list field names and M2 README first-use wording remain
      build/M2 details. No files created by this note.)*
+   - *(Dated note, 2026-12-28 — **what those addresses are for, narrowed on
+     Sloth's word: reword, not retire.** The sentences above stand exactly as
+     written; this records what they mean now. The two raw addresses are a
+     **convenience mirror**, not the root of trust. The measured reason is in
+     the door itself: `mcp/door.mjs:138` hands every visitor
+     `structuredContent: { entryTicket, link }` — the chain link, whole — and
+     every link carries its `pubKey` inline, so a holder has the signer's
+     public key **from the ticket**, with no fetch and no name in the path.
+     So the mirror's use is *refresh*, not *first trust*: checking a held copy
+     against the keeper's current list when a network is wished for, collecting
+     a rotated key later, and seeing whether the published chain head has moved
+     past your copy. A verification done from received files alone is fully
+     valid — it is the shape the holder-side rule already asks for ("one file,
+     one digest, on their own machine"). What is **not built**, and so is not
+     to be read as done: shipping the key list as a file beside the ticket, and
+     the README's first-use wording. Both are M2 detail, and M2 should follow
+     this reading. Kept visible: the mirror address carries the keeper's public
+     handle, so it is a mirror someone can identify rather than a neutral
+     endpoint — which is precisely why it sits as convenience and not anchor.)*
    - *(Dated note, 2026-12-27, later — **pairing format decided by Sloth:**
      "Markdown + json." Two files at the repo root: `harbour-public-keys.json`
      as the **canonical machine-readable key list** (one source of keys, bare

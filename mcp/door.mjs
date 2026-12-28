@@ -15,15 +15,48 @@
 // for modern-only servers. Making the entrance also speak the legacy handshake
 // is a recorded open decision, not built here.
 
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { createInterface } from "node:readline";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+import { ticketDigestReadings } from "../tools/harbour-verify.mjs";
 
 const PROTOCOL_VERSION = "2026-07-28";
 const SERVER_INFO = { name: "lore-harbour-door", version: "0.0.1-spike" };
 
-const chain = JSON.parse(readFileSync(new URL("../scratch/harbour.chain.json", import.meta.url), "utf8"));
+// Where the stack is read from, in order of trust:
+//   1. $HARBOUR_STACK (a folder holding harbour.chain.json, tickets/, weather/)
+//   2. the repository root — what a holder gets from a clone or a released bundle
+//   3. scratch/ — the spike's uncommitted demo stack, kept working for selftest
+// A bundle installed from a release has no scratch/, so reading only scratch made
+// the published door unable to start (measured 2026-12-28).
+const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const stackDir = [process.env.HARBOUR_STACK, repoRoot, path.join(repoRoot, "scratch")]
+  .filter(Boolean)
+  .map((d) => path.resolve(d))
+  .find((d) => existsSync(path.join(d, "harbour.chain.json")));
+if (!stackDir) throw new Error("no harbour.chain.json found: set HARBOUR_STACK or mint a stack into the repository root");
+
+const chain = JSON.parse(readFileSync(path.join(stackDir, "harbour.chain.json"), "utf8"));
 const tickets = chain.map((_, i) =>
-  JSON.parse(readFileSync(new URL(`../scratch/tickets/entry-ticket-${String(i + 1).padStart(3, "0")}.json`, import.meta.url), "utf8")),
+  JSON.parse(readFileSync(path.join(stackDir, "tickets", `entry-ticket-${String(i + 1).padStart(3, "0")}.json`), "utf8")),
+);
+const ticketTexts = chain.map((_, i) =>
+  readFileSync(path.join(stackDir, "tickets", `entry-ticket-${String(i + 1).padStart(3, "0")}.json`), "utf8"),
+);
+// Weather is beside the stamp: absent weather changes nothing about a ticket.
+const weathers = chain.map((_, i) => {
+  const p = path.join(stackDir, "weather", `entry-ticket-${String(i + 1).padStart(3, "0")}.md`);
+  return existsSync(p) ? readFileSync(p, "utf8") : null;
+});
+// Which rule each stamp was minted under, computed rather than assumed, so the
+// sentence the door tells a visitor is true of the ticket in their hand.
+const readings = await Promise.all(
+  chain.map(async (link, i) => {
+    const { fileBytes, projection } = await ticketDigestReadings(ticketTexts[i]);
+    return fileBytes === link.contentSha256 ? "fileBytes" : projection === link.contentSha256 ? "projection" : "unmatched";
+  }),
 );
 
 let handed = 0;
@@ -111,7 +144,18 @@ function handle(msg) {
     }
     const ticket = tickets[handed];
     const link = chain[handed];
+    const weather = weathers[handed];
+    const reading = readings[handed];
     handed += 1; // in-memory only — restarts re-hand copies, on purpose
+    const checkSentence =
+      reading === "fileBytes"
+        ? `To check it alone, later: the sha256 of this ticket file equals the digest the port wrote ` +
+          `in its own chain file — one file, one digest, on your machine, no server.`
+        : reading === "projection"
+          ? `This stamp predates the port's byte rule: its digest is taken over the ticket's five ` +
+            `canonical fields, not the file's bytes, so a plain file hash will not match it. ` +
+            `tools/harbour-verify.mjs does that read; nothing about the visit changes.`
+          : `The port cannot match this stamp to its own chain file. Ask the keeper before relying on it.`;
     return result(id, withMeta({
       resultType: "complete",
       content: [
@@ -120,9 +164,18 @@ function handle(msg) {
           text:
             `Here is a copy of a harbour entry-ticket. It says only that the port signed it before ` +
             `you arrived, at position ${handed} in its sequence. Nothing about you was taken or kept. ` +
-            `To check it alone, later: match the ticket's bytes against the port's chain file on your ` +
-            `own machine — one file, one digest, no server.`,
+            checkSentence,
         },
+        // Weather travels beside the stamp, never inside it: not hashed, not signed,
+        // and its absence changes nothing a holder can verify.
+        ...(weather
+          ? [{
+              type: "text",
+              text:
+                `Bird's weather for this stamp — beside it, not part of it. Nothing in these lines is ` +
+                `on the chain or endorsed by the harbour. It describes, it does not order:\n\n${weather}`,
+            }]
+          : []),
         // One onward link, as the spec shapes it: an https:// resource the
         // client fetches directly from the web, not via this server.
         {
@@ -135,7 +188,7 @@ function handle(msg) {
           mimeType: "text/html",
         },
       ],
-      structuredContent: { entryTicket: ticket, link },
+      structuredContent: { entryTicket: ticket, link, ...(weather ? { birdWeather: weather } : {}) },
       isError: false,
     }));
   }

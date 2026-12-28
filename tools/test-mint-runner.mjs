@@ -44,6 +44,7 @@ writeFileSync(keyPath, pemOfPrivate(pkcs8));
 
 const readChain = (dir) => JSON.parse(readFileSync(path.join(dir, "harbour.chain.json"), "utf8"));
 const readTicket = (dir, n) => JSON.parse(readFileSync(path.join(dir, "tickets", `entry-ticket-${String(n).padStart(3, "0")}.json`), "utf8"));
+const readTicketText = (dir, n) => readFileSync(path.join(dir, "tickets", `entry-ticket-${String(n).padStart(3, "0")}.json`), "utf8");
 
 try {
   await test("1. Fresh mint with caller-pointed PEM outside repos produces chain and tickets that verify", async () => {
@@ -57,7 +58,11 @@ try {
       const t = readTicket(out, i + 1);
       assertDraftV0Shape(t);
       if (t.prevSha256 !== chain[i].prevSha256) throw new Error(`prev mismatch at ${i}`);
-      if ((await contentSha256(serializeTicket(t))) !== chain[i].contentSha256) throw new Error(`digest mismatch at ${i}`);
+      // The byte rule: what a holder hashes from the file is what the link holds.
+      if ((await contentSha256(readTicketText(out, i + 1))) !== chain[i].contentSha256) throw new Error(`file bytes do not match digest at ${i}`);
+      // Non-vacuity: the canonical projection is a different quantity, so the line
+      // above could not pass under the pre-2026-12-28 rule.
+      if ((await contentSha256(serializeTicket(t))) === chain[i].contentSha256) throw new Error(`projection unexpectedly equals the digest at ${i}`);
       if (chain[i].kind !== "entry-ticket") throw new Error("wrong kind");
       if (chain[i].ref !== t.ticketId) throw new Error("ref must be ticketId by default");
     }
@@ -140,17 +145,17 @@ try {
   });
 
   await test("6. Interrupted --append (orphan tickets 11..12 above committed 10) resumes without touching 1..10", async () => {
-    const { mintStamp } = await import("./harbour-stamp.mjs");
+    const { mintStampFileBytes } = await import("./harbour-stamp.mjs");
     const { linkDigest } = await import("./harbour-verify.mjs");
     const out = path.join(root, "t6-append-orphans");
     await runMint({ outDir: out, count: 10, keyPath });
     // Simulate real crash of appending to THIS chain: 11 & 12 ticket files written, chain not yet renamed.
     const committedChain = readChain(out);
     const h10 = await linkDigest(committedChain[9]);
-    const s11 = await mintStamp({ issuedBy: "L.O.R.E.-Harbour", prevSha256: h10 }, kp);
-    const s12 = await mintStamp({ issuedBy: "L.O.R.E.-Harbour", prevSha256: s11.link.linkDigest }, kp);
-    writeFileSync(path.join(out, "tickets", "entry-ticket-011.json"), JSON.stringify(s11.ticket, null, 2) + "\n");
-    writeFileSync(path.join(out, "tickets", "entry-ticket-012.json"), JSON.stringify(s12.ticket, null, 2) + "\n");
+    const s11 = await mintStampFileBytes({ issuedBy: "L.O.R.E.-Harbour", prevSha256: h10 }, kp);
+    const s12 = await mintStampFileBytes({ issuedBy: "L.O.R.E.-Harbour", prevSha256: s11.link.linkDigest }, kp);
+    writeFileSync(path.join(out, "tickets", "entry-ticket-011.json"), s11.text);
+    writeFileSync(path.join(out, "tickets", "entry-ticket-012.json"), s12.text);
 
     const committedBefore = readFileSync(path.join(out, "harbour.chain.json"), "utf8");
     await rejects(() => runMint({ outDir: out, count: 10, append: true, keyPath }), /--resume/);
@@ -166,11 +171,11 @@ try {
   });
 
   await test("6b. Cross-chain orphans with wrong prevSha256 are refused and never overwritten", async () => {
-    const { mintStamp } = await import("./harbour-stamp.mjs");
+    const { mintStampFileBytes } = await import("./harbour-stamp.mjs");
     const out = path.join(root, "t6b-crosschain");
     await runMint({ outDir: out, count: 10, keyPath });
-    const wrong = await mintStamp({ issuedBy: "L.O.R.E.-Harbour", prevSha256: "f".repeat(64) }, kp);
-    writeFileSync(path.join(out, "tickets", "entry-ticket-011.json"), JSON.stringify(wrong.ticket, null, 2) + "\n");
+    const wrong = await mintStampFileBytes({ issuedBy: "L.O.R.E.-Harbour", prevSha256: "f".repeat(64) }, kp);
+    writeFileSync(path.join(out, "tickets", "entry-ticket-011.json"), wrong.text);
     await rejects(() => runMint({ outDir: out, count: 10, append: true, resume: true, keyPath }), /prevSha256 mismatch/);
     if (readFileSync(path.join(out, "tickets", "entry-ticket-011.json"), "utf8").indexOf(wrong.ticket.ticketId) === -1) {
       throw new Error("refused runner overwrote orphan file");
@@ -211,11 +216,11 @@ try {
     await runMint({ outDir: out, count: 2, keyPath });
     const chain = readChain(out);
     const { linkDigest } = await import("./harbour-verify.mjs");
-    const { mintStamp } = await import("./harbour-stamp.mjs");
+    const { mintStampFileBytes } = await import("./harbour-stamp.mjs");
     let prev = await linkDigest(chain[1]);
     for (let n = 3; n <= 5; n++) {
-      const s = await mintStamp({ issuedBy: "L.O.R.E.-Harbour", prevSha256: prev }, kp);
-      writeFileSync(path.join(out, "tickets", `entry-ticket-00${n}.json`), JSON.stringify(s.ticket, null, 2) + "\n");
+      const s = await mintStampFileBytes({ issuedBy: "L.O.R.E.-Harbour", prevSha256: prev }, kp);
+      writeFileSync(path.join(out, "tickets", `entry-ticket-00${n}.json`), s.text);
       prev = s.link.linkDigest;
     }
     await rejects(() => runMint({ outDir: out, count: 2, resume: true, keyPath }), /exceeds --count/);

@@ -1,5 +1,6 @@
 # Byte-exactness for minted stack files: autocrlf must never convert them.
-# A ticket's bytes are what its chain link hashes; CRLF on checkout would
-# silently break the holder's own verification.
+# From stamp 011 on, a ticket's bytes are what its chain link hashes; the first
+# ten hash the canonical projection instead. CRLF on checkout would silently
+# break the holder's own verification of the newer stamps.
 harbour.chain.json -text
 tickets/*.json -text

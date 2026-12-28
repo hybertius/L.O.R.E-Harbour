@@ -9,23 +9,34 @@
 // the repo root):
 //   <out>/harbour.chain.json
 //   <out>/tickets/entry-ticket-001.json, entry-ticket-002.json, ...
+//   <out>/weather/entry-ticket-NNN.md  (Bird's lines, one per stamp minted from
+//        2026-12-28 on; beside the stamp, never hashed, never signed, never on
+//        the chain)
+//
+// Digest rule (carry, Sloth's word 2026-12-28): every stamp this runner mints
+// hashes the exact text it writes to disk, so sha256 of the ticket file equals
+// the chain's contentSha256. Stamps already on a chain keep whatever rule minted
+// them — a committed link is never rewritten — so preflight accepts either
+// reading for old slots and demands the file-bytes reading for new ones.
 //
 // Interruption safety (Codex's requirement):
 //   - All signing and chain verification finish in memory before any write.
 //   - Existing chain links and committed ticket slots (1..old length) are never
 //     opened for writing; preflight checks them all before the first write.
-//   - New ticket files are written to .tmp-<pid> then atomically renamed, and
-//     harbour.chain.json is renamed LAST (never points at unwritten tickets).
+//   - New ticket and weather files are written to .tmp-<pid> then atomically
+//     renamed, and harbour.chain.json is renamed LAST (never points at unwritten
+//     tickets).
 //   - Orphan staging files above the committed chain length are adopted only
-//     via --resume (re-signed deterministically from their preserved bytes).
+//     via --resume (re-signed from their preserved bytes, verbatim).
 
 import { existsSync, mkdirSync, readdirSync, readFileSync, realpathSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 
 import { signLink } from "./harbour-grammar.mjs";
-import { assertDraftV0Shape, mintStamp } from "./harbour-stamp.mjs";
-import { GENESIS_PREV, contentSha256, linkDigest, normalizePublicKey, serializeTicket, verifyStampChain } from "./harbour-verify.mjs";
+import { assertDraftV0Shape, mintStampFileBytes } from "./harbour-stamp.mjs";
+import { GENESIS_PREV, contentSha256, linkDigest, normalizePublicKey, ticketDigestReadings, verifyStampChain } from "./harbour-verify.mjs";
+import { weatherMarkdown } from "./bird-weather.mjs";
 
 const DEFAULT_ISSUED_BY = "L.O.R.E.-Harbour";
 const DEFAULT_COUNT = 10;
@@ -104,14 +115,26 @@ async function loadKeyPair({ keyPath, ephemeral, providedKeyPair }) {
   return { keyPair: { privateKey, publicKey }, keyMode: "caller-pointed PEM (private key never written or logged)" };
 }
 
-async function signExistingTicket(ticket, fromValue, keyPair) {
+// Signing a ticket that is already on disk: the preserved file text is the
+// stamped content, byte for byte, so a resumed stamp reads the same as a fresh one.
+async function signExistingTicket(ticket, text, fromValue, keyPair) {
   const link = await signLink(
-    { kind: "entry-ticket", content: serializeTicket(ticket), from: fromValue, ref: ticket.ticketId, prevSha256: ticket.prevSha256 },
+    { kind: "entry-ticket", content: text, from: fromValue, ref: ticket.ticketId, prevSha256: ticket.prevSha256 },
     keyPair,
   );
   const d = await linkDigest(link);
   if (d !== link.linkDigest) throw new Error("linkDigest mismatch");
   return link;
+}
+
+// Does a committed slot still match its link? Either reading is accepted here,
+// because the links before the carry were minted on the canonical projection and
+// cannot be re-signed. `neither` is the only refusal.
+async function committedReadingMatch(text, expectedDigest) {
+  const { fileBytes, projection } = await ticketDigestReadings(text);
+  if (fileBytes === expectedDigest) return "ticketFileBytes";
+  if (projection === expectedDigest) return "canonicalProjection";
+  return null;
 }
 
 export async function runMint({
@@ -178,6 +201,7 @@ export async function runMint({
 
   const trustList = loadTrustedList({ trustedKeys, trustedKeysPath, currentPubB64: pubB64 });
 
+  const committedReadings = [];
   if (existingChain.length) {
     const existingCheck = await verifyStampChain(existingChain, trustList);
     if (!existingCheck.ok) throw new Error(`existing chain does not verify under the supplied public-key list: ${existingCheck.why}`);
@@ -185,17 +209,20 @@ export async function runMint({
     for (let i = 0; i < existingChain.length; i++) {
       const tPath = path.join(ticketsDir, ticketFileName(i + 1));
       if (!existsSync(tPath)) throw new Error(`committed ticket file missing at ${tPath}; refusing to touch anything`);
-      const t = JSON.parse(readFileSync(tPath, "utf8"));
-      assertDraftV0Shape(t);
-      if ((await contentSha256(serializeTicket(t))) !== existingChain[i].contentSha256) {
-        throw new Error(`committed ticket ${i + 1} digest does not match chain link ${i}; refusing to touch anything`);
+      const raw = readFileSync(tPath, "utf8");
+      assertDraftV0Shape(JSON.parse(raw));
+      const reading = await committedReadingMatch(raw, existingChain[i].contentSha256);
+      if (!reading) {
+        throw new Error(`committed ticket ${i + 1} digest matches neither its own bytes nor the canonical projection of chain link ${i}; refusing to touch anything`);
       }
+      committedReadings.push(reading);
     }
   }
 
   let cursorPrev = existingHead;
   const newTickets = [];
   const newLinks = [];
+  const newTexts = [];
   const targetStartIndex = existingChain.length;
 
   const indices = stagedIndices(ticketsDir);
@@ -240,20 +267,23 @@ export async function runMint({
   for (let k = 0; k < adoptedCount; k++) {
     const idx = targetStartIndex + k + 1;
     const tPath = path.join(ticketsDir, ticketFileName(idx));
-    const ticket = JSON.parse(readFileSync(tPath, "utf8"));
+    const raw = readFileSync(tPath, "utf8");
+    const ticket = JSON.parse(raw);
     assertDraftV0Shape(ticket);
     if (ticket.issuedBy !== issuedBy || ticket.prevSha256 !== cursorPrev) {
       throw new Error(`orphan ticket ${idx} does not continue this sequence cleanly (issuedBy or prevSha256 mismatch); refusing to overwrite. Nothing was written.`);
     }
-    const link = await signExistingTicket(ticket, fromValue, keyPair);
+    const link = await signExistingTicket(ticket, raw, fromValue, keyPair);
     newTickets.push(ticket);
+    newTexts.push(raw);
     newLinks.push(link);
     cursorPrev = link.linkDigest;
   }
 
   while (newTickets.length < count) {
-    const stamp = await mintStamp({ issuedBy, from: fromValue, prevSha256: cursorPrev }, keyPair);
+    const stamp = await mintStampFileBytes({ issuedBy, from: fromValue, prevSha256: cursorPrev }, keyPair);
     newTickets.push(stamp.ticket);
+    newTexts.push(stamp.text);
     newLinks.push(stamp.link);
     cursorPrev = stamp.link.linkDigest;
   }
@@ -264,29 +294,51 @@ export async function runMint({
   const fullChain = [...existingChain, ...newLinks];
   const chainCheck = await verifyStampChain(fullChain, trustList);
   if (!chainCheck.ok) throw new Error(`planned chain failed holder verification: ${chainCheck.why}`);
-  for (let i = 0; i < fullChain.length; i++) {
-    const ticketForSlot = i < existingChain.length
-      ? JSON.parse(readFileSync(path.join(ticketsDir, ticketFileName(i + 1)), "utf8"))
-      : newTickets[i - existingChain.length];
-    const d = await contentSha256(serializeTicket(ticketForSlot));
-    if (d !== fullChain[i].contentSha256) throw new Error(`ticket ${i + 1} bytes do not match chain digest at position ${i + 1}`);
+  for (let k = 0; k < newTexts.length; k++) {
+    const i = existingChain.length + k;
+    if ((await contentSha256(newTexts[k])) !== fullChain[i].contentSha256) {
+      throw new Error(`stamp ${i + 1}: the text about to be written is not the bytes this link hashes`);
+    }
   }
 
+  const weatherDir = path.join(resolvedOut, "weather");
   mkdirSync(ticketsDir, { recursive: true });
+  mkdirSync(weatherDir, { recursive: true });
   const tmpSuffix = `${process.pid}-${Date.now()}`;
   const tmpFiles = new Set();
+  const written = [];
   try {
     for (let k = 0; k < count; k++) {
-      const filePath = path.join(ticketsDir, ticketFileName(targetStartIndex + k + 1));
+      const idx = targetStartIndex + k + 1;
+      const filePath = path.join(ticketsDir, ticketFileName(idx));
       const tmpPath = `${filePath}.tmp-${tmpSuffix}`;
-      writeFileSync(tmpPath, JSON.stringify(newTickets[k], null, 2) + "\n", { encoding: "utf8", flag: "w" });
+      writeFileSync(tmpPath, newTexts[k], { encoding: "utf8", flag: "w" });
       tmpFiles.add(tmpPath);
+      const weatherPath = path.join(weatherDir, `entry-ticket-${String(idx).padStart(3, "0")}.md`);
+      const weatherTmp = `${weatherPath}.tmp-${tmpSuffix}`;
+      writeFileSync(weatherTmp, weatherMarkdown({ ticketNumber: idx, ticketId: newTickets[k].ticketId, digest: fullChain[existingChain.length + k].contentSha256 }), { encoding: "utf8", flag: "w" });
+      tmpFiles.add(weatherTmp);
+      written.push({ idx, filePath, tmpPath, weatherPath, weatherTmp });
     }
-    for (let k = 0; k < count; k++) {
-      const filePath = path.join(ticketsDir, ticketFileName(targetStartIndex + k + 1));
-      const tmpPath = `${filePath}.tmp-${tmpSuffix}`;
-      renameSync(tmpPath, filePath);
-      tmpFiles.delete(tmpPath);
+    for (const w of written) {
+      renameSync(w.tmpPath, w.filePath);
+      tmpFiles.delete(w.tmpPath);
+      renameSync(w.weatherTmp, w.weatherPath);
+      tmpFiles.delete(w.weatherTmp);
+    }
+    // Read back what is actually on disk before the chain promises it. A checkout
+    // that converted line endings, or a filesystem that rewrote anything, fails
+    // here — leaving ticket and weather files staged and the chain untouched, so
+    // the next --resume adopts them verbatim.
+    for (const w of written) {
+      const onDisk = readFileSync(w.filePath, "utf8");
+      const i = w.idx - 1;
+      if ((await contentSha256(onDisk)) !== fullChain[i].contentSha256) {
+        throw new Error(`stamp ${w.idx} on disk does not hash to its signed digest — something rewrote the file between write and read-back; chain left untouched, re-run with --resume if these bytes are right`);
+      }
+      if (JSON.stringify(JSON.parse(onDisk), null, 2) + "\n" !== onDisk) {
+        throw new Error(`stamp ${w.idx} is not the canonical draft v0 text on disk; chain left untouched`);
+      }
     }
     const chainTmp = `${chainPath}.tmp-${tmpSuffix}`;
     writeFileSync(chainTmp, JSON.stringify(fullChain, null, 2) + "\n", { encoding: "utf8" });
@@ -303,8 +355,11 @@ export async function runMint({
     outDir: resolvedOut,
     chainPath,
     ticketsDir,
+    weatherDir,
     totalLinks: fullChain.length,
     previousLinks: existingChain.length,
+    committedReadings,
+    digestRule: "ticketFileBytes",
     committedNew: count,
     adoptedOrphans: adoptedCount,
     mintedFresh: count - adoptedCount,
@@ -344,6 +399,12 @@ if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.ar
       `${r.keyMode}: committed ${r.committedNew} new stamp(s) (${r.adoptedOrphans} adopted from staged orphans, ${r.mintedFresh} fresh) ` +
         `to ${r.chainPath}. Chain length ${r.totalLinks} (previous ${r.previousLinks} links untouched).`,
     );
+    console.log(`digest rule for these stamps: ${r.digestRule} — sha256 of each ticket file equals its chain link.`);
+    console.log(`Bird weather written beside them in ${r.weatherDir} (not hashed, not signed, not on the chain).`);
+    const legacy = (r.committedReadings || []).filter((x) => x === "canonicalProjection").length;
+    if (legacy) {
+      console.log(`earlier links left as they are: ${legacy} of ${r.previousLinks} still hash the canonical projection, not their file bytes.`);
+    }
     console.log(`public key (pubKey): ${r.pubKey}`);
     console.log(`chain head: ${r.head}`);
   } catch (error) {

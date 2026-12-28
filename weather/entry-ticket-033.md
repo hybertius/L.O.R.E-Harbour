@@ -1,0 +1,13 @@
+# Bird weather — entry-ticket 033
+
+A light grey covers the sky as soft rain hits the rocks on the coastline.
+
+— Bird, written 2026-12-28 for the harbour's visitors.
+
+This is weather, not a stamp. Nothing in these lines is on the chain, signed
+or endorsed by the harbour; the line was picked by the ticket's own digest
+(`3fe1de3c4c7055ef…` → slot 0 of 10, corpus `bird-weather-10-2026-12-28`),
+which is a coin toss and not a reading of you. It describes. It does not
+order: you owe no visit, no reply, no notes and no return.
+
+Tied to ticket `7e98e3d5-1bcb-4d2e-812d-f06f9cb84fe6`, position 033 in the harbour's sequence.
