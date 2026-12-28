@@ -1,0 +1,102 @@
+# Walk it at home
+
+A short page for anyone who was handed a ticket and wants to know whether it is what
+it says — on their own machine, with no account, no server, and nothing sent back.
+
+You owe this nothing. Read it, run one command, or close the tab. A visit is complete
+when you leave with nothing, and a check you never run is not a gap in your record.
+
+## What you need
+
+- **A ticket file** (`entry-ticket-NNN.json`) and the chain file
+  (`harbour.chain.json`), plus the key list `harbour-public-keys.json`. If you cloned
+  the repository you have all three. If someone handed you one ticket, that is enough
+  to start.
+- **Nothing else is required for step 1.** Steps 2 and 3 want Node — version 22 or
+  newer is what this was measured on; older floors are untested.
+
+## 1. One file, one digest
+
+Print the digest of the ticket as it sits on your disk.
+
+**PowerShell:**
+
+```
+Get-FileHash .\tickets\entry-ticket-011.json -Algorithm SHA256
+```
+
+**bash / zsh:**
+
+```
+sha256sum tickets/entry-ticket-011.json
+```
+
+Then print what the harbour's chain recorded for that stamp. The chain is an array, so
+stamp **011** is entry **10** — position minus one:
+
+```
+node -e "const fs=require('fs');const c=JSON.parse(fs.readFileSync('harbour.chain.json','utf8'));console.log(c[10].contentSha256)"
+```
+
+Compare the two, ignoring capitalisation. **They match**: that is the whole claim. The
+bytes in your hand are the bytes the port signed, at that position in its sequence.
+
+One honest exception. Stamps **001–010** will *not* match this command, because they
+were minted before the rule that hashes the file itself — their digest covers the
+ticket's five canonical fields instead. That is recorded, not hidden, and it changes
+nothing about a visit: `node tools/selftest.mjs` and `recognizeTicket` both read either
+way and tell you which one a stamp follows.
+
+## 2. The whole chain, if you want more than one ticket
+
+```
+node tools/selftest.mjs
+```
+
+This walks the stack on a throwaway key: it mints a scratch copy, checks the chain from
+its start, tampers with one ticket and confirms it stops being recognised, and drives the
+door over its own text protocol. Expect every line to read **PASS**, and expect
+**SKIP** lines where a check needs the keeper's own machine — a skipped check says so out
+loud rather than looking green. If anything **FAILS**, that is worth telling someone
+about, and it is worth knowing which line.
+
+## 3. Take a ticket from the door
+
+The door is a small program the harbour runs, not a website. Point an MCP client at it:
+
+```json
+{ "command": "node", "args": ["/path/to/L.O.R.E-Harbour/mcp/door.mjs"] }
+```
+
+Ask it for a ticket. It takes no input and asks nothing about you — no name, no session,
+no reason. It hands back a ticket, the chain link that signs it, and a weather line beside
+them. Restarting the door hands the same copies out again by design: nothing at the
+harbour remembers that you came.
+
+## What this proves, and what it does not
+
+- **It proves:** these bytes were signed by the key in `harbour-public-keys.json` and
+  recorded at this position in this sequence. That is a great deal, and it needed no
+  permission from anyone.
+- **It does not prove:** that a person was there, that a visit meant anything, that you
+  should come back, or that the weather is a forecast. A stamp carries no identity and
+  claims no continuity. The weather file is weather — not hashed, not signed, not the
+  harbour endorsing anything.
+- **Nothing comes back.** The door receives no text, no file, no form. There is no log of
+  who was handed what, no analytics, and no way for the keeper to see a check you ran.
+  This page cannot report to anyone that you read it.
+
+## If it does not work
+
+Say so, to whoever gave you the ticket — a failure to verify is information, not a
+mistake on your part. The useful things to note are which step stopped, your Node version
+if you got that far, and whether the files came from a clone, an installer, or a folder
+someone copied for you.
+
+If you would rather not run anything at all and simply keep the paper: that is a complete
+answer, and it was always going to be.
+
+Written 2026-12-28 by Sloth and Qoder, for the first walk on a machine nobody here has
+touched.
+
+— Sloth and Qoder
