@@ -329,7 +329,24 @@ Work this stage must include, each one fixing a spike shortcut recorded in
 1. **The door takes its stack path as an argument**, not a hard-coded
    `../scratch/`. **[done 2026-12-28 — dated note below]**
 2. **A shipped client entry** (`.mcp.json` at the repo root) so a cloning
-   visitor's client finds the door without instructions. **[not done]**
+   visitor's client finds the door without instructions. **[done 2026-12-29 — the
+   dated note below carries the keeper's correction of why it was held]**
+   *(Dated note, 2026-12-29 — **done, and the reason it was held was wrong — in
+   Sloth's words: "Sloth was wrong. Happens."** The release decision had called a
+   pointed MCP "literally installing a backdoor"; the wording was too narrow, and it
+   quietly contradicted the harbour's own existence — a door is an entrance someone
+   built on purpose. What the keeper refused then and refuses still is **silent**
+   registration: an installer pointing a client at code without saying so; the
+   installer rule stands unchanged. A repo-shipped `.mcp.json` is the other thing —
+   a declared entrance, visible in the tree, read by a client that shows it: the
+   house register. Stated plainly: **an entrance that says it is an entrance is not
+   a backdoor; the sin was never availability, it was silence.** And the visitor
+   stats a registered door could tempt remain structurally impossible, not merely
+   declined — no input, no state, no log — "I'm choosing not to do that", said before
+   it was ever possible, is the sentence this note exists to keep. The door also
+   stopped crashing: a copy with no stack starts and answers honestly (selftest G11),
+   and the 001–010 hand-outs now carry both halves of the paper's record, entry and
+   anchor, so a visit that ends at the door is complete (G10).)*
 3. **The holder's verifier travels**: `tools/harbour-verify.mjs` is already
    browser-pure, so the release adds a small page or CLI wrapper and one
    paragraph saying what it checks and what it cannot — one file, one

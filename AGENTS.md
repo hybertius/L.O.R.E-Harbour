@@ -77,7 +77,11 @@ so this file states the rules it protected rather than the wiring.
   signing code at all.
 - The door is `mcp/door.mjs`, a stdio process the keeper runs. It is the only thing
   here that speaks MCP; the tickets and the chain are plain files and leave identically
-  through any transport.
+  through any transport. The repository ships a declared client entry (`.mcp.json`) —
+  an entrance that says it is an entrance; **silent** registration (an installer
+  pointing a client at code unannounced) stays refused. A door copy with no stack
+  starts and answers honestly rather than crashing, and the 001–010 hand-outs name
+  both halves of the paper's record: the five-field entry and the Plupp Anchor.
 - `viewer/index.html` is the holder's page — generated from `tools/harbour-verify.mjs`
   by `tools/build-viewer.mjs`, self-contained, works from `file://` (no fetch, no server).
   `tools/check-ticket.mjs` is the same check as a CLI, optional by design. The selftest

@@ -41,6 +41,11 @@ Desktop.ini
 # Local tooling
 .qoder/
 
+# The house register ships with the harbour (2026-12-29): a declared client entry,
+# an entrance that says it is an entrance. This negation overrides the machine-wide
+# ".mcp.json" line in the keeper's global gitignore, which predates the decision.
+!.mcp.json
+
 # Temporary files
 *.log
 *.tmp

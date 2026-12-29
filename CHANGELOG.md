@@ -3,6 +3,18 @@
 Dated entries, newest first. This file is the short ledger; the reasoning lives beside
 the lines it corrects in `docs/`.
 
+## 2026-12-29 — the door declared, not silent
+- `mcp/door.mjs` starts even when no stack is present and answers honestly; the
+  module-load crash a bundle visitor would have met is gone. `serverInfo` → `2026.12.29`.
+- Hand-outs for stamps 001–010 carry both halves: the five-field entry **and** the Plupp
+  Anchor position (`plupp-00N`) — a visit that ends at the door is complete.
+- `.mcp.json` ships at the root: a declared client entry, the house register. Silent
+  registration stays refused — the installer rule is unchanged; the declared/silent
+  distinction and the keeper's correction of the earlier "backdoor" wording
+  ("Sloth was wrong. Happens.") are recorded in `entrance-milestones.md` M2 item 2.
+- Tests: selftest G10 (both halves in the hand-out) and G11 (a bare door starts,
+  answers, and stays alive).
+
 ## 2026-12-29 — Plupp Anchors
 - Pages switched on, served from the repository root (GitHub's folder picker stayed blind
   to `/viewer` even after a browser restart, so the whole public tree is the served

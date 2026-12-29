@@ -100,6 +100,11 @@ The door is a small program the harbour runs, not a website. Point an MCP client
 { "command": "node", "args": ["/path/to/L.O.R.E-Harbour/mcp/door.mjs"] }
 ```
 
+If you cloned the repository, your client may offer the door on its own — the repo
+ships a declared entry (`.mcp.json`). If it fails to start, it is almost always the
+`node` note above; the full path works. And a door whose copy has no stack says so
+plainly instead of crashing: no stack, no ticket, no problem.
+
 Ask it for a ticket. It takes no input and asks nothing about you — no name, no session,
 no reason. It hands back a ticket, the chain link that signs it, and a weather line beside
 them. Restarting the door hands the same copies out again by design: nothing at the

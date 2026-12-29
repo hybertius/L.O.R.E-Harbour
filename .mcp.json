@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "harbour-door": {
+      "command": "node",
+      "args": ["mcp/door.mjs"]
+    }
+  }
+}

@@ -23,7 +23,7 @@ import { fileURLToPath } from "node:url";
 import { ticketDigestReadings } from "../tools/harbour-verify.mjs";
 
 const PROTOCOL_VERSION = "2026-07-28";
-const SERVER_INFO = { name: "lore-harbour-door", version: "2026.12.28" };
+const SERVER_INFO = { name: "lore-harbour-door", version: "2026.12.29" };
 
 // Where the stack is read from, in order of trust:
 //   1. $HARBOUR_STACK (a folder holding harbour.chain.json, tickets/, weather/)
@@ -31,31 +31,51 @@ const SERVER_INFO = { name: "lore-harbour-door", version: "2026.12.28" };
 //   3. scratch/ — the spike's uncommitted demo stack, kept working for selftest
 // A bundle installed from a release has no scratch/, so reading only scratch made
 // the published door unable to start (measured 2026-12-28).
+// A door with no stack anywhere still opens: it starts, answers honestly, and
+// hands nothing. Throwing at load showed a visitor's client a crash where the
+// harbour meant to say "leaving with nothing is a complete visit" (2026-12-29).
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const stackDir = [process.env.HARBOUR_STACK, repoRoot, path.join(repoRoot, "scratch")]
   .filter(Boolean)
   .map((d) => path.resolve(d))
-  .find((d) => existsSync(path.join(d, "harbour.chain.json")));
-if (!stackDir) throw new Error("no harbour.chain.json found: set HARBOUR_STACK or mint a stack into the repository root");
+  .find((d) => existsSync(path.join(d, "harbour.chain.json"))) || null;
 
-const chain = JSON.parse(readFileSync(path.join(stackDir, "harbour.chain.json"), "utf8"));
-const tickets = chain.map((_, i) =>
-  JSON.parse(readFileSync(path.join(stackDir, "tickets", `entry-ticket-${String(i + 1).padStart(3, "0")}.json`), "utf8")),
-);
-const ticketTexts = chain.map((_, i) =>
-  readFileSync(path.join(stackDir, "tickets", `entry-ticket-${String(i + 1).padStart(3, "0")}.json`), "utf8"),
-);
-// Weather is beside the stamp: absent weather changes nothing about a ticket.
-const weathers = chain.map((_, i) => {
-  const p = path.join(stackDir, "weather", `entry-ticket-${String(i + 1).padStart(3, "0")}.md`);
-  return existsSync(p) ? readFileSync(p, "utf8") : null;
-});
-// Which rule each stamp was minted under, computed rather than assumed, so the
-// sentence the door tells a visitor is true of the ticket in their hand.
-const readings = await Promise.all(
+let chain = [];
+let tickets = [];
+let ticketTexts = [];
+let weathers = [];
+let readings = [];
+if (stackDir) {
+  chain = JSON.parse(readFileSync(path.join(stackDir, "harbour.chain.json"), "utf8"));
+  tickets = chain.map((_, i) =>
+    JSON.parse(readFileSync(path.join(stackDir, "tickets", `entry-ticket-${String(i + 1).padStart(3, "0")}.json`), "utf8")),
+  );
+  ticketTexts = chain.map((_, i) =>
+    readFileSync(path.join(stackDir, "tickets", `entry-ticket-${String(i + 1).padStart(3, "0")}.json`), "utf8"),
+  );
+  // Weather is beside the stamp: absent weather changes nothing about a ticket.
+  weathers = chain.map((_, i) => {
+    const p = path.join(stackDir, "weather", `entry-ticket-${String(i + 1).padStart(3, "0")}.md`);
+    return existsSync(p) ? readFileSync(p, "utf8") : null;
+  });
+  // Which rule each stamp was minted under, computed rather than assumed, so the
+  // sentence the door tells a visitor is true of the ticket in their hand.
+  readings = await Promise.all(
+    chain.map(async (link, i) => {
+      const { fileBytes, projection } = await ticketDigestReadings(ticketTexts[i]);
+      return fileBytes === link.contentSha256 ? "fileBytes" : projection === link.contentSha256 ? "projection" : "unmatched";
+    }),
+  );
+}
+// For a projection-era stamp, where its Plupp Anchor re-record sits, found by
+// the chain itself rather than assumed from numbering — so the hand-out tells
+// both halves of the paper's record and the visit is complete at the door.
+const anchors = await Promise.all(
   chain.map(async (link, i) => {
-    const { fileBytes, projection } = await ticketDigestReadings(ticketTexts[i]);
-    return fileBytes === link.contentSha256 ? "fileBytes" : projection === link.contentSha256 ? "projection" : "unmatched";
+    if (readings[i] !== "projection") return null;
+    const { fileBytes } = await ticketDigestReadings(ticketTexts[i]);
+    const j = chain.findIndex((l, k) => k !== i && l.contentSha256 === fileBytes);
+    return j === -1 ? null : { position: j + 1, ref: chain[j].ref };
   }),
 );
 
@@ -138,7 +158,9 @@ function handle(msg) {
     if (handed >= chain.length) {
       return result(id, withMeta({
         resultType: "complete",
-        content: [{ type: "text", text: "This door's stack is empty today. Leaving with nothing is a complete visit." }],
+        content: [{ type: "text", text: chain.length
+          ? "This door's stack is empty today. Leaving with nothing is a complete visit."
+          : "This door's copy has no stack to hand from. Leaving with nothing is a complete visit — and the files in this repository are the harbour, stack first." }],
         isError: true,
       }));
     }
@@ -146,6 +168,7 @@ function handle(msg) {
     const link = chain[handed];
     const weather = weathers[handed];
     const reading = readings[handed];
+    const anchor = anchors[handed];
     handed += 1; // in-memory only — restarts re-hand copies, on purpose
     const checkSentence =
       reading === "fileBytes"
@@ -154,7 +177,12 @@ function handle(msg) {
         : reading === "projection"
           ? `This stamp predates the port's byte rule: its digest is taken over the ticket's five ` +
             `canonical fields, not the file's bytes, so a plain file hash will not match it. ` +
-            `tools/harbour-verify.mjs does that read; nothing about the visit changes.`
+            (anchor
+              ? `And both halves are yours here, at the door: your entry stands at position ${handed}, ` +
+                `and a byte-rule re-record of your exact paper sits at position ${anchor.position} (${anchor.ref}), ` +
+                `so a plain file hash of it does match the chain there. ` +
+                `tools/harbour-verify.mjs and viewer/index.html read both. Nothing about the visit changes, and nothing further is needed from you.`
+              : `tools/harbour-verify.mjs does that read; nothing about the visit changes.`)
           : `The port cannot match this stamp to its own chain file. Ask the keeper before relying on it.`;
     return result(id, withMeta({
       resultType: "complete",

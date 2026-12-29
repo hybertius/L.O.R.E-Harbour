@@ -25,6 +25,13 @@ Leaving with nothing is a complete visit.
   order.
 - **`mcp/door.mjs`** — the entrance. A stdio process the keeper runs, speaking
   MCP `2026-07-28`. It hands out copies of pre-signed tickets and receives nothing.
+  A door copy with no stack starts anyway and says so plainly — no stack, no ticket,
+  no problem.
+- **`.mcp.json`** — the house register: a declared client entry, so an MCP client
+  opening this repository can offer the door without instructions. It needs `node` on
+  `PATH`; when it is not (common on stock Windows), the full-path note in
+  [docs/walk-it-at-home.md](docs/walk-it-at-home.md) applies. A sign, not an
+  obligation — the files are the harbour either way.
 - **`viewer/index.html`** — the holder's page, added 2026-12-29: pick your ticket and
   the chain file, get the answer in your own browser. It fetches nothing, sends nothing,
   and needs no server — opened straight from disk it works. It is generated from

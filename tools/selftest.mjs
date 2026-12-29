@@ -7,8 +7,8 @@
 
 import { spawnSync, spawn } from "node:child_process";
 import { createHash } from "node:crypto";
-import { existsSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
-import { homedir } from "node:os";
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { homedir, tmpdir } from "node:os";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 
@@ -209,6 +209,45 @@ const handed = firstReply?.result?.structuredContent;
 check("G9 default door (no HARBOUR_STACK) hands the committed stack's first stamp with its weather",
   handed?.entryTicket?.ticketId === rootTicket1.ticketId && handed?.link?.contentSha256 === rootChain[0].contentSha256 && handed?.birdWeather === rootWeather1,
   JSON.stringify({ ticket: handed?.entryTicket?.ticketId === rootTicket1.ticketId, link: handed?.link?.contentSha256 === rootChain[0].contentSha256, weather: typeof handed?.birdWeather }));
+
+// G10: the hand-out for a projection-era stamp carries BOTH halves - the entry
+// and the Plupp Anchor position - so a visit that ends at the door is complete.
+const g10Text = (firstReply?.result?.content || []).map((c) => c.text || "").join(" ");
+check("G10 the 001 hand-out names its Plupp Anchor position and ref",
+  g10Text.includes("position 101") && g10Text.includes("plupp-001") && g10Text.includes("entry stands at position 1"),
+  g10Text.slice(0, 160));
+
+// G11: a door copy with no stack anywhere starts and answers honestly - the
+// crash a bundle visitor would have met (module-load throw) is gone.
+const bareDir = mkdtempSync(path.join(tmpdir(), "harbour-bare-door-"));
+mkdirSync(path.join(bareDir, "mcp"), { recursive: true });
+mkdirSync(path.join(bareDir, "tools"), { recursive: true });
+copyFileSync(localPath(new URL("mcp/door.mjs", repo)), path.join(bareDir, "mcp", "door.mjs"));
+copyFileSync(localPath(new URL("tools/harbour-verify.mjs", repo)), path.join(bareDir, "tools", "harbour-verify.mjs"));
+const bareEnv = { ...process.env };
+delete bareEnv.HARBOUR_STACK;
+const door3 = spawn(process.execPath, [path.join(bareDir, "mcp", "door.mjs")], { stdio: ["pipe", "pipe", "pipe"], env: bareEnv, cwd: bareDir });
+const bareReply = await new Promise((res) => {
+  let b3 = "";
+  door3.stdout.on("data", (chunk) => {
+    b3 += chunk;
+    const nl = b3.indexOf("\n");
+    if (nl >= 0) res(JSON.parse(b3.slice(0, nl)));
+  });
+  setTimeout(() => res(null), 5000);
+  door3.stdin.write(JSON.stringify({
+    jsonrpc: "2.0", id: "b1", method: "tools/call",
+    params: { name: "take-ticket", arguments: {}, _meta: { "io.modelcontextprotocol/protocolVersion": "2026-07-28" } },
+  }) + "\n");
+});
+const bareText = (bareReply?.result?.content || []).map((c) => c.text || "").join(" ");
+const door3Exited = door3.exitCode !== null;
+door3.kill();
+await new Promise((res) => { door3.on("exit", res); setTimeout(res, 3000); });
+try { rmSync(bareDir, { recursive: true, force: true }); } catch { /* a temp folder the OS will reclaim; not a check */ }
+check("G11 a door copy with no stack starts, answers honestly, and stays alive",
+  !door3Exited && bareReply !== null && bareText.includes("no stack to hand from") && bareText.includes("complete visit"),
+  door3Exited ? `exited code ${door3.exitCode}` : JSON.stringify(bareText.slice(0, 120)));
 
 // --- H. the ticket is not an Acta backup, by shape (parseBackup gate at app.js:459)
 const ticketText = JSON.stringify(tickets[0]);
