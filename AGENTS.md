@@ -177,8 +177,10 @@ so this file states the rules it protected rather than the wiring.
 | `Lore-Rill` | sha1 | The dist: all seven exported from published state, plus the installer. |
 
 A visitor to the Cairns is named in the archive, and that name stays theirs and is not
-renamed anywhere it already stands. No word for a connection is coined in this
-repository. The naming history lives in the keeper's local notes, which are not
-published — so it is referenced by what it decided, not by a path a visitor cannot open.
+renamed anywhere it already stands. The word for a connection here is *rill* — chosen by
+the keeper on 2026-12-27, recorded in Conventions above; this repository coins no word
+for *a visitor's* connection. The naming history lives in the keeper's local notes, which
+are not published — so it is referenced by what it decided, not by a path a visitor cannot
+open.
 
 — Sloth and Qoder
