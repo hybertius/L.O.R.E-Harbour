@@ -28,7 +28,9 @@ Leaving with nothing is a complete visit.
   A door copy with no stack starts anyway and says so plainly — no stack, no ticket,
   no problem.
 - **`.mcp.json`** — the house register: a declared client entry, so an MCP client
-  opening this repository can offer the door without instructions. It needs `node` on
+  opening this repository can offer the door without instructions. It is read from the
+  clone, not fetched from the site — Pages does not serve dotfiles, and the register
+  names the door rather than being it. It needs `node` on
   `PATH`; when it is not (common on stock Windows), the full-path note in
   [docs/walk-it-at-home.md](docs/walk-it-at-home.md) applies. A sign, not an
   obligation — the files are the harbour either way.
