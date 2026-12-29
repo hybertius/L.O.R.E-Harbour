@@ -173,6 +173,10 @@ so this file states the rules it protected rather than the wiring.
    more than that (a built site, a reading surface); nothing here has decided it.
 2. Which copy is canonical for a trust map, and whether the log-chain payload field
    (`ref`, `note`, or `ref` kept for prose) is settled.
+   *(2026-12-29: Pages made a third home for the chain and the key list — repository,
+   raw URL, served address. The Pages decision already fixes the order: the repository
+   is canonical, the other two are convenience mirrors — refresh, not first trust. What
+   stays genuinely open here is the payload-field half, not the locations.)*
 3. Whether a returning ticket is a credential or a bookmark — draft v0 already answers
    *bookmark*, and this is the last place it is still written as open.
 4. How far the withdrawal of the keeper tooling's internals reaches. `AGENTS.md` and
