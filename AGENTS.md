@@ -63,8 +63,10 @@ so this file states the rules it protected rather than the wiring.
   and git refuses rather than converting. Content travels as patch bytes copied from
   `git show HEAD:<path>` blob output, since every repository here runs
   `core.autocrlf=true`.
-- Public on GitHub at `github.com/hybertius/L.O.R.E-Harbour`. **Pages is off**; a
-  served address is undecided. `origin` over HTTPS.
+- Public on GitHub at `github.com/hybertius/L.O.R.E-Harbour`. **Pages is on** since
+  2026-12-29, served from the repository root — front door `index.html`, holder's page
+  `viewer/index.html`; `.nojekyll` keeps files byte-as-committed on the wire. The served
+  copy is convenience, not anchor: the repository is canonical. `origin` over HTTPS.
 - `.gitignore` keeps `scratch/` (ephemeral keys and spike chains — never trusted
   material) and every private-key shape. The working notes are kept further out than
   an ignore rule: since 2026-12-28 the Coworking Docs live in a `Docs` folder beside
@@ -155,15 +157,16 @@ so this file states the rules it protected rather than the wiring.
   covers, treat it as sensitive and ask.
 - When collaborating, include all contributors in a commit message in any order:
   "By (contributor X) and (contributor Y)".
-- A push here never deploys anything, and still waits for Sloth's word in the current
-  conversation.
+- A push here deploys no pipeline — but since Pages went on (2026-12-29, from the root
+  branch), a push to `main` does refresh the served copy. The address is no longer inert,
+  so a push is closer to a publish than it was; and it still waits for Sloth's word in the
+  current conversation.
 
 ## Open, in order of cost to change
 
-1. Whether a served site ever gets an address. Pages is off; the repository is public.
-   *(2026-12-29: the holder's page is ready to serve — switching Pages on would give
-   `viewer/index.html` an address at `hybertius.github.io`; the file works from disk
-   meanwhile, which is the point of it being self-contained.)*
+1. A served address exists since 2026-12-29: Pages on, from the repository root — the
+   front door and the holder's page. What stays open is whether the *documents* ever get
+   more than that (a built site, a reading surface); nothing here has decided it.
 2. Which copy is canonical for a trust map, and whether the log-chain payload field
    (`ref`, `note`, or `ref` kept for prose) is settled.
 3. Whether a returning ticket is a credential or a bookmark — draft v0 already answers

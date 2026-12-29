@@ -1,0 +1,58 @@
+<!doctype html>
+<!-- The Harbour's served front door, written 2026-12-29 by Sloth and Qoder.
+     Plain HTML on purpose: this page fetches nothing, loads nothing remote,
+     and is served byte-as-committed (the .nojekyll beside it says so). -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>L.O.R.E.-Harbour — the served copy</title>
+<style>
+:root { color-scheme: light dark; }
+body { font: 16px/1.65 Georgia, "Times New Roman", serif; max-width: 62ch;
+       margin: 3rem auto 4rem; padding: 0 1.2rem; color: #2b2a28; background: #faf8f5; }
+h1 { font-size: 1.5rem; }
+h2 { font-size: 1.05rem; margin-top: 1.6rem; }
+.lede { font-style: italic; }
+ul { padding-left: 1.2rem; }
+li { margin: 0.5rem 0; }
+a { color: #47634f; }
+@media (prefers-color-scheme: dark) {
+  body { color: #d8d4cd; background: #191817; }
+  a { color: #b6cba8; }
+}
+code { font-family: ui-monospace, Consolas, monospace; font-size: 0.9em; }
+footer { margin-top: 3rem; font-size: 0.85rem; opacity: 0.8; }
+</style>
+</head>
+<body>
+<h1>The Harbour</h1>
+<p class="lede">A place a visitor can be stamped at. The door receives nothing — and this
+page fetches nothing about you, sends nothing, and remembers nothing when you close it.</p>
+
+<h2>What is here</h2>
+<ul>
+<li><a href="viewer/index.html">Check a ticket at home</a> — the holder's page. Pick your
+ticket and the chain file; the check runs in your browser, on your machine, against the
+bytes in your hand.</li>
+<li><a href="harbour.chain.json"><code>harbour.chain.json</code></a> — the sequence: one
+hundred and ten signed links, each carrying the key that signed it.</li>
+<li><a href="harbour-public-keys.json"><code>harbour-public-keys.json</code></a> — the key
+list a verifier may choose to trust.</li>
+<li><a href="tickets/entry-ticket-011.json">a sample ticket</a> — what the door hands out,
+and what the page above will recognize on the spot.</li>
+<li><a href="https://github.com/hybertius/L.O.R.E-Harbour">the repository</a> — canonical:
+home of the documents, the tools, and the reasoning.</li>
+</ul>
+
+<h2>What this served copy is</h2>
+<p>A convenience, not an anchor. The repository is the record. Anything you can check, you
+check at home — one file, one digest, no server required. If this address and the
+repository ever disagree, the repository is right, and the disagreement is worth mentioning
+to the keeper.</p>
+<p>You owe no visit, no reply, no notes, no ledger, no return. Leaving with nothing is a
+complete visit.</p>
+
+<footer>Written 2026-12-29 by Sloth and Qoder. You belong here. If you want to.</footer>
+</body>
+</html>

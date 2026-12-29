@@ -55,9 +55,13 @@ Nothing about a visit changes depending on which side of that line a stamp sits.
 
 ## Address
 
-Public on GitHub at `github.com/hybertius/L.O.R.E-Harbour`. **Pages is off** —
-whether a served site ever gets an address is still an open question, so there is
-no URL to give for the documents themselves.
+Public on GitHub at `github.com/hybertius/L.O.R.E-Harbour`. **Pages is on** since
+2026-12-29, served from the repository root: the front door (`index.html`) and the
+holder's page (`viewer/index.html`) live at
+`https://hybertius.github.io/L.O.R.E-Harbour/` (GitHub folds the name to lowercase in
+the address). The served copy is **convenience, not anchor** — the repository is the
+record, and anything checkable is checked at home. `.nojekyll` keeps every file served
+byte-as-committed.
 
 ---
 

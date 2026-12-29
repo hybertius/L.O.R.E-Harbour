@@ -4,6 +4,10 @@ Dated entries, newest first. This file is the short ledger; the reasoning lives 
 the lines it corrects in `docs/`.
 
 ## 2026-12-29 — Plupp Anchors
+- Pages switched on, served from the repository root (GitHub's folder picker stayed blind
+  to `/viewer` even after a browser restart, so the whole public tree is the served
+  surface): root `index.html` is the front door, `.nojekyll` keeps files byte-as-committed.
+  The served copy is convenience, not anchor — the repository stays canonical.
 - `viewer/index.html`: the holder's page (M2.3) — self-contained, works from `file://`,
   fetches nothing; generated from `tools/harbour-verify.mjs` by `tools/build-viewer.mjs`,
   with a drift check in the selftest (section I). `tools/check-ticket.mjs` is the same
