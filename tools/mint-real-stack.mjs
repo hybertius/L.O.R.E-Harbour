@@ -19,6 +19,13 @@
 // them — a committed link is never rewritten — so preflight accepts either
 // reading for old slots and demands the file-bytes reading for new ones.
 //
+// Anchor mode (`--anchor 1-10`, optional `--anchor-ref-prefix loer-`): appends
+// re-recordings of already-committed papers — exact file bytes signed at the
+// head — at the next chain positions (position-named, ordinary stack members,
+// own weather by own digest). Original links and papers are never touched.
+// Inner prevSha256 stays the paper's; envelope prevSha256 is the new position.
+// Never adopts staged orphans and never mixes with --resume.
+//
 // Interruption safety (Codex's requirement):
 //   - All signing and chain verification finish in memory before any write.
 //   - Existing chain links and committed ticket slots (1..old length) are never
@@ -127,6 +134,26 @@ async function signExistingTicket(ticket, text, fromValue, keyPair) {
   return link;
 }
 
+// An anchor (2026-12-29): a committed paper's exact file bytes signed again at
+// the chain head. The envelope's prevSha256 is the ACT's position in the chain
+// (cursor); the paper's inner prevSha256 stays what the paper said — so "inner
+// is where the paper sits; envelope is where the act sits" holds by construction,
+// and an anchor's inner/outer prevSha256 deliberately differ. Not routed through
+// harbour-stamp.mintStampFileBytes, which asserts the two equal.
+function anchorRefFor(sourceSlot, anchorRefPrefix) {
+  const nnn = String(sourceSlot).padStart(3, "0");
+  return anchorRefPrefix ? `${anchorRefPrefix}${nnn}` : `mirror:${nnn}`;
+}
+
+async function signAnchorTicket(text, envelopePrev, fromValue, ref, keyPair) {
+  const link = await signLink(
+    { kind: "entry-ticket", content: text, from: fromValue, ref, prevSha256: envelopePrev },
+    keyPair,
+  );
+  if ((await linkDigest(link)) !== link.linkDigest) throw new Error("linkDigest mismatch");
+  return link;
+}
+
 // Does a committed slot still match its link? Either reading is accepted here,
 // because the links before the carry were minted on the canonical projection and
 // cannot be re-signed. `neither` is the only refusal.
@@ -139,7 +166,7 @@ async function committedReadingMatch(text, expectedDigest) {
 
 export async function runMint({
   outDir,
-  count = DEFAULT_COUNT,
+  count,
   issuedBy = DEFAULT_ISSUED_BY,
   from,
   keyPath,
@@ -149,9 +176,24 @@ export async function runMint({
   append = false,
   resume = false,
   providedKeyPair,
+  anchors = null,
+  anchorRefPrefix = null,
 } = {}) {
   if (!outDir) throw new Error("outDir (or --out) is required — never defaults to a repo folder");
-  count = Number(count);
+  const anchorMode = Array.isArray(anchors);
+  if (anchorMode) {
+    if (resume) throw new Error("--anchor cannot be combined with --resume (anchors are reproducible re-recordings; staged orphans are never adopted by an anchor run)");
+    if (!anchors.length) throw new Error("--anchor needs at least one committed slot number (e.g. 1-10)");
+    if (count !== undefined && Number(count) !== anchors.length) {
+      throw new Error(`--anchor names ${anchors.length} source slot(s); --count ${count} disagrees — omit --count with --anchor`);
+    }
+    if (anchorRefPrefix !== null && (typeof anchorRefPrefix !== "string" || !anchorRefPrefix.trim())) {
+      throw new Error("--anchor-ref-prefix must be non-empty text when given");
+    }
+    count = anchors.length;
+  } else {
+    count = Number(count ?? DEFAULT_COUNT);
+  }
   if (!Number.isInteger(count) || count < 1) {
     throw new Error("--count must be a positive integer (at least 1)");
   }
@@ -171,12 +213,14 @@ export async function runMint({
   let existingChain = [];
   let existingHead = GENESIS_PREV;
   if (chainExists) {
-    if (!append && !resume) {
+    if (!append && !resume && !anchorMode) {
       throw new Error(`refusing to overwrite existing chain at ${chainPath}: pass --append (add links) or choose an empty --out`);
     }
     const parsed = JSON.parse(readFileSync(chainPath, "utf8"));
     if (!Array.isArray(parsed)) throw new Error("existing harbour.chain.json is not a JSON array");
     existingChain = parsed;
+  } else if (anchorMode) {
+    throw new Error(`refusing to place anchors: no committed chain at ${chainPath}`);
   } else if (!append && !resume) {
     const existingTickets = stagedIndices(ticketsDir);
     if (existingTickets.length) {
@@ -196,12 +240,24 @@ export async function runMint({
     );
   }
 
+  if (anchorMode) {
+    const seen = new Set();
+    for (const s of anchors) {
+      if (!Number.isInteger(s) || s < 1 || s > existingChain.length) {
+        throw new Error(`anchor source slot ${s} is not a committed position (1..${existingChain.length}). Nothing was minted or written.`);
+      }
+      if (seen.has(s)) throw new Error(`duplicate anchor source slot ${s} — pass each source once. Nothing was minted or written.`);
+      seen.add(s);
+    }
+  }
+
   const { keyPair, keyMode } = await loadKeyPair({ keyPath, ephemeral, providedKeyPair });
   const pubB64 = Buffer.from(new Uint8Array(await crypto.subtle.exportKey("spki", keyPair.publicKey))).toString("base64");
 
   const trustList = loadTrustedList({ trustedKeys, trustedKeysPath, currentPubB64: pubB64 });
 
   const committedReadings = [];
+  const committedRaw = [];
   if (existingChain.length) {
     const existingCheck = await verifyStampChain(existingChain, trustList);
     if (!existingCheck.ok) throw new Error(`existing chain does not verify under the supplied public-key list: ${existingCheck.why}`);
@@ -216,6 +272,7 @@ export async function runMint({
         throw new Error(`committed ticket ${i + 1} digest matches neither its own bytes nor the canonical projection of chain link ${i}; refusing to touch anything`);
       }
       committedReadings.push(reading);
+      committedRaw.push(raw);
     }
   }
 
@@ -227,65 +284,89 @@ export async function runMint({
 
   const indices = stagedIndices(ticketsDir);
   const orphans = indices.filter((n) => n > targetStartIndex);
-  const contiguousOrphans = orphans.every((n, k) => n === targetStartIndex + k + 1);
 
-  // Greg's rule: --resume on a chain with nothing to recover is a no-op, never an extension.
-  // --append is the explicit way to grow a chain. Neither --resume nor --append without orphans mints.
-  if (resume && orphans.length === 0) {
-    return {
-      outDir: resolvedOut,
-      chainPath,
-      ticketsDir,
-      totalLinks: existingChain.length,
-      previousLinks: existingChain.length,
-      committedNew: 0,
-      adoptedOrphans: 0,
-      mintedFresh: 0,
-      noChange: true,
-      head: existingHead,
-      pubKey: pubB64,
-      keyMode,
-    };
-  }
-
-  if (orphans.length && !resume) {
-    throw new Error(
-      `found ${orphans.length} uncommitted staged ticket(s) above chain length ${targetStartIndex} ` +
-        `(${ticketFileName(targetStartIndex + 1)} ...). Pass --resume to adopt them into this run (existing links kept), ` +
-        `or move them aside yourself. Nothing was written.`,
-    );
-  }
-  if (orphans.length && !contiguousOrphans) {
-    throw new Error(`staged orphan tickets above index ${targetStartIndex} are not contiguous (${orphans.join(", ")}); refusing to skip slots. Nothing was written.`);
-  }
-  if (orphans.length > count) {
-    throw new Error(`staged orphan tickets count (${orphans.length}) exceeds --count (${count}); raise --count to adopt all orphans in one recovery. Nothing was written.`);
-  }
-
-  const fromValue = from || issuedBy;
-  const adoptedCount = orphans.length;
-  for (let k = 0; k < adoptedCount; k++) {
-    const idx = targetStartIndex + k + 1;
-    const tPath = path.join(ticketsDir, ticketFileName(idx));
-    const raw = readFileSync(tPath, "utf8");
-    const ticket = JSON.parse(raw);
-    assertDraftV0Shape(ticket);
-    if (ticket.issuedBy !== issuedBy || ticket.prevSha256 !== cursorPrev) {
-      throw new Error(`orphan ticket ${idx} does not continue this sequence cleanly (issuedBy or prevSha256 mismatch); refusing to overwrite. Nothing was written.`);
+  // An anchor run never adopts staged orphans. Their bytes are copies of already
+  // committed papers, so nothing unique is staged: the message names them and the
+  // chain and files stay untouched for the keeper to clear or move.
+  let adoptedCount = 0;
+  if (anchorMode) {
+    if (orphans.length) {
+      throw new Error(
+        `found ${orphans.length} uncommitted staged ticket file(s) above chain length ${targetStartIndex} in ${ticketsDir}. ` +
+          `--anchor does not adopt orphans; move them aside (anchor files are reproducible from committed papers) and re-run. Nothing was written.`,
+      );
     }
-    const link = await signExistingTicket(ticket, raw, fromValue, keyPair);
-    newTickets.push(ticket);
-    newTexts.push(raw);
-    newLinks.push(link);
-    cursorPrev = link.linkDigest;
-  }
+    const fromValue = from || issuedBy;
+    for (const src of anchors) {
+      const raw = committedRaw[src - 1];
+      const ref = anchorRefFor(src, anchorRefPrefix);
+      const link = await signAnchorTicket(raw, cursorPrev, fromValue, ref, keyPair);
+      newTickets.push(JSON.parse(raw));
+      newTexts.push(raw);
+      newLinks.push(link);
+      cursorPrev = link.linkDigest;
+    }
+  } else {
+    const contiguousOrphans = orphans.every((n, k) => n === targetStartIndex + k + 1);
 
-  while (newTickets.length < count) {
-    const stamp = await mintStampFileBytes({ issuedBy, from: fromValue, prevSha256: cursorPrev }, keyPair);
-    newTickets.push(stamp.ticket);
-    newTexts.push(stamp.text);
-    newLinks.push(stamp.link);
-    cursorPrev = stamp.link.linkDigest;
+    // Greg's rule: --resume on a chain with nothing to recover is a no-op, never an extension.
+    // --append is the explicit way to grow a chain. Neither --resume nor --append without orphans mints.
+    if (resume && orphans.length === 0) {
+      return {
+        outDir: resolvedOut,
+        chainPath,
+        ticketsDir,
+        totalLinks: existingChain.length,
+        previousLinks: existingChain.length,
+        committedNew: 0,
+        adoptedOrphans: 0,
+        mintedFresh: 0,
+        noChange: true,
+        head: existingHead,
+        pubKey: pubB64,
+        keyMode,
+      };
+    }
+
+    if (orphans.length && !resume) {
+      throw new Error(
+        `found ${orphans.length} uncommitted staged ticket(s) above chain length ${targetStartIndex} ` +
+          `(${ticketFileName(targetStartIndex + 1)} ...). Pass --resume to adopt them into this run (existing links kept), ` +
+          `or move them aside yourself. Nothing was written.`,
+      );
+    }
+    if (orphans.length && !contiguousOrphans) {
+      throw new Error(`staged orphan tickets above index ${targetStartIndex} are not contiguous (${orphans.join(", ")}); refusing to skip slots. Nothing was written.`);
+    }
+    if (orphans.length > count) {
+      throw new Error(`staged orphan tickets count (${orphans.length}) exceeds --count (${count}); raise --count to adopt all orphans in one recovery. Nothing was written.`);
+    }
+
+    const fromValue = from || issuedBy;
+    adoptedCount = orphans.length;
+    for (let k = 0; k < adoptedCount; k++) {
+      const idx = targetStartIndex + k + 1;
+      const tPath = path.join(ticketsDir, ticketFileName(idx));
+      const raw = readFileSync(tPath, "utf8");
+      const ticket = JSON.parse(raw);
+      assertDraftV0Shape(ticket);
+      if (ticket.issuedBy !== issuedBy || ticket.prevSha256 !== cursorPrev) {
+        throw new Error(`orphan ticket ${idx} does not continue this sequence cleanly (issuedBy or prevSha256 mismatch); refusing to overwrite. Nothing was written.`);
+      }
+      const link = await signExistingTicket(ticket, raw, fromValue, keyPair);
+      newTickets.push(ticket);
+      newTexts.push(raw);
+      newLinks.push(link);
+      cursorPrev = link.linkDigest;
+    }
+
+    while (newTickets.length < count) {
+      const stamp = await mintStampFileBytes({ issuedBy, from: fromValue, prevSha256: cursorPrev }, keyPair);
+      newTickets.push(stamp.ticket);
+      newTexts.push(stamp.text);
+      newLinks.push(stamp.link);
+      cursorPrev = stamp.link.linkDigest;
+    }
   }
 
   for (const l of newLinks) {
@@ -359,10 +440,12 @@ export async function runMint({
     totalLinks: fullChain.length,
     previousLinks: existingChain.length,
     committedReadings,
+    mode: anchorMode ? "anchor" : "mint",
+    anchorSources: anchorMode ? [...anchors] : [],
     digestRule: "ticketFileBytes",
     committedNew: count,
     adoptedOrphans: adoptedCount,
-    mintedFresh: count - adoptedCount,
+    mintedFresh: anchorMode ? 0 : count - adoptedCount,
     head: chainCheck.head,
     noChange: false,
     pubKey: pubB64,
@@ -370,18 +453,35 @@ export async function runMint({
   };
 }
 
+// Accepts "1-10", "1,3,7", or "1,3-6,10" (positive 1-based positions only).
+function parseAnchorSlots(spec) {
+  const out = [];
+  for (const part of String(spec).split(",").map((s) => s.trim()).filter(Boolean)) {
+    const m = /^(\d+)(?:-(\d+))?$/.exec(part);
+    if (!m) throw new Error(`invalid --anchor slot spec "${part}" (use 1-10 or 1,3,7)`);
+    const lo = Number(m[1]);
+    const hi = m[2] !== undefined ? Number(m[2]) : lo;
+    if (hi < lo) throw new Error(`--anchor range ${part} runs backwards`);
+    for (let n = lo; n <= hi; n++) out.push(n);
+  }
+  if (!out.length) throw new Error("--anchor needs at least one slot number (e.g. 1-10)");
+  return out;
+}
+
 function parseArgs(argv) {
   const val = (name) => {
     const i = argv.indexOf(name);
     return i >= 0 ? argv[i + 1] : undefined;
   };
-  const opts = { count: DEFAULT_COUNT, issuedBy: DEFAULT_ISSUED_BY };
+  const opts = { issuedBy: DEFAULT_ISSUED_BY };
   opts.outDir = val("--out");
   opts.keyPath = val("--key");
   opts.trustedKeysPath = val("--trusted-keys");
   if (val("--count") !== undefined) opts.count = Number(val("--count"));
   if (val("--issued-by") !== undefined) opts.issuedBy = val("--issued-by");
   if (val("--from") !== undefined) opts.from = val("--from");
+  if (val("--anchor") !== undefined) opts.anchors = parseAnchorSlots(val("--anchor"));
+  if (val("--anchor-ref-prefix") !== undefined) opts.anchorRefPrefix = val("--anchor-ref-prefix");
   opts.append = argv.includes("--append");
   opts.resume = argv.includes("--resume");
   opts.ephemeral = argv.includes("--ephemeral");
@@ -395,15 +495,24 @@ if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.ar
       console.log(`Nothing to recover (no staged orphans above committed chain): left chain untouched at ${r.totalLinks} links. Use --append to extend.`);
       process.exit(0);
     }
-    console.log(
-      `${r.keyMode}: committed ${r.committedNew} new stamp(s) (${r.adoptedOrphans} adopted from staged orphans, ${r.mintedFresh} fresh) ` +
-        `to ${r.chainPath}. Chain length ${r.totalLinks} (previous ${r.previousLinks} links untouched).`,
-    );
-    console.log(`digest rule for these stamps: ${r.digestRule} — sha256 of each ticket file equals its chain link.`);
-    console.log(`Bird weather written beside them in ${r.weatherDir} (not hashed, not signed, not on the chain).`);
-    const legacy = (r.committedReadings || []).filter((x) => x === "canonicalProjection").length;
-    if (legacy) {
-      console.log(`earlier links left as they are: ${legacy} of ${r.previousLinks} still hash the canonical projection, not their file bytes.`);
+    if (r.mode === "anchor") {
+      console.log(
+        `${r.keyMode}: committed ${r.committedNew} anchor stamp(s) re-recording slot(s) ${r.anchorSources.join(", ")} ` +
+          `into chain positions ${r.previousLinks + 1}..${r.totalLinks} at ${r.chainPath} (previous ${r.previousLinks} links untouched).`,
+      );
+      console.log("each anchor hashes its exact file bytes and carries its own weather (its own digest picks);");
+      console.log("the original papers' entries stay their first recordings, and their plain file hashes now also match the chain.");
+    } else {
+      console.log(
+        `${r.keyMode}: committed ${r.committedNew} new stamp(s) (${r.adoptedOrphans} adopted from staged orphans, ${r.mintedFresh} fresh) ` +
+          `to ${r.chainPath}. Chain length ${r.totalLinks} (previous ${r.previousLinks} links untouched).`,
+      );
+      console.log(`digest rule for these stamps: ${r.digestRule} — sha256 of each ticket file equals its chain link.`);
+      console.log(`Bird weather written beside them in ${r.weatherDir} (not hashed, not signed, not on the chain).`);
+      const legacy = (r.committedReadings || []).filter((x) => x === "canonicalProjection").length;
+      if (legacy) {
+        console.log(`earlier links left as they are: ${legacy} of ${r.previousLinks} still hash the canonical projection, not their file bytes.`);
+      }
     }
     console.log(`public key (pubKey): ${r.pubKey}`);
     console.log(`chain head: ${r.head}`);

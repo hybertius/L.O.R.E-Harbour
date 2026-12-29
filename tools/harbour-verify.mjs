@@ -170,32 +170,43 @@ export async function verifyStampChain(links, trustedPublicKeys) {
   return { ok: true, head: prev, count: links.length };
 }
 
-// Recognition, not search: recompute the ticket's bytes, scan the chain for a
-// link whose contentSha256 equals them, verify the chain. No query API, no
+// Recognition, not search: recompute the ticket's bytes, scan the chain for
+// links whose contentSha256 equals them, verify the chain. No query API, no
 // index — a holder with several stamps reads their own paper.
+//
+// A paper can be on the chain more than once. The negative-mirror reading of
+// the byte rule (2026-12-29): a legacy stamp's exact file bytes re-signed at
+// the head, so the paper is sha256-verifiable at home while its entry stands
+// where it always stood. The entry is the EARLIEST recording; every recording
+// is listed in `matches` with its own reading and the link's `ref`, so a
+// reader never has to guess what a later position claims. Which recording is
+// your visit stays the holder's reading — a door handing a copy out already
+// knows its own link, and no tool chooses what a paper means.
+// With one recording (every paper to date) this answers exactly as before.
 export async function recognizeTicket(ticket, chain, trustedPublicKeys) {
   const chainCheck = await verifyStampChain(chain, trustedPublicKeys);
   if (!chainCheck.ok) return { ok: false, why: `chain: ${chainCheck.why}` };
   const { fileBytes, projection } = await ticketDigestReadings(ticket);
-  let digest = fileBytes;
-  let reading = "ticketFileBytes";
-  let index = chain.findIndex((link) => link.contentSha256 === fileBytes);
-  if (index === -1 && projection !== null && projection !== fileBytes) {
-    index = chain.findIndex((link) => link.contentSha256 === projection);
-    if (index !== -1) { digest = projection; reading = "canonicalProjection"; }
+  const matches = [];
+  for (let index = 0; index < chain.length; index++) {
+    const link = chain[index];
+    const byBytes = link.contentSha256 === fileBytes;
+    const byProjection = projection !== null && link.contentSha256 === projection;
+    if (byBytes && byProjection) matches.push({ index, position: index + 1, reading: "both", digest: fileBytes, ref: link.ref });
+    else if (byBytes) matches.push({ index, position: index + 1, reading: "ticketFileBytes", digest: fileBytes, ref: link.ref });
+    else if (byProjection) matches.push({ index, position: index + 1, reading: "canonicalProjection", digest: projection, ref: link.ref });
   }
-  if (index === -1) return { ok: false, why: "ticket digest not in the sequence (neither its own file bytes nor the canonical projection match)", digest: fileBytes, reading };
-  const link = chain[index];
+  if (!matches.length) return { ok: false, why: "ticket digest not in the sequence (neither its own file bytes nor the canonical projection match)", digest: fileBytes, reading: "ticketFileBytes", matches };
+  const entry = matches[0];
+  const link = chain[entry.index];
   let fields = ticket;
   if (typeof ticket === "string") { try { fields = JSON.parse(ticket); } catch { fields = null; } }
   return {
     ok: true,
-    digest,
-    reading,
-    index,
+    ...entry,
     entryDigest: await linkDigest(link),
-    position: index + 1,
     ofCount: chain.length,
+    matches,
     prevFieldsAgree: fields ? fields.prevSha256 === link.prevSha256 : null,
   };
 }

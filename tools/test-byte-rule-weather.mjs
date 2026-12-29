@@ -15,8 +15,9 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { mintStack } from "./harbour-stamp.mjs";
+import { signLink } from "./harbour-grammar.mjs";
 import { runMint } from "./mint-real-stack.mjs";
-import { contentSha256, describeTicketDigests, serializeTicket, ticketFileText, verifyStampChain } from "./harbour-verify.mjs";
+import { contentSha256, describeTicketDigests, recognizeTicket, serializeTicket, ticketFileText, verifyStampChain } from "./harbour-verify.mjs";
 import { CORPORA, CURRENT_CORPUS, corpusNamedIn, forecastFor, weatherMarkdown } from "./bird-weather.mjs";
 
 const results = [];
@@ -144,6 +145,33 @@ try {
     after1.includes(FROZEN2) && !after1.includes(CURRENT_CORPUS) && after1.includes(forecastFor(chainW[0].contentSha256, FROZEN2).line),
     after1.split("\n").slice(0, 3).join(" / ").slice(0, 120));
   check("W3 --force restores the wrapper around it", after2.includes("you belong here. If you want to."), after2.slice(0, 90));
+
+  // --- N. the negative-anchor thought (2026-12-29): a legacy paper's exact file
+  // bytes re-signed at the head, so the original paper is verifiable at home with
+  // a plain sha256sum while its entry stays where it was minted. No rewrite.
+  const neg = path.join(tmp, "negatives");
+  mkdirSync(path.join(neg, "tickets"), { recursive: true });
+  const old2 = await mintStack({ count: 2, issuedBy: "Test Port" }, kp);
+  const negTexts = old2.map((s) => ticketFileText(s.ticket));
+  writeFileSync(path.join(neg, "harbour.chain.json"), JSON.stringify(old2.map((s) => s.link), null, 2) + "\n");
+  old2.forEach((s, i) => writeFileSync(ticketPath(neg, i + 1), negTexts[i]));
+  const anchor = await signLink(
+    { kind: "entry-ticket", content: negTexts[0], from: "Test Port", ref: "mirror:001", prevSha256: old2[1].link.linkDigest },
+    kp,
+  );
+  const negChain = [...old2.map((s) => s.link), anchor];
+  check("N1 the existing chain verifier accepts a mirrored head without change", (await verifyStampChain(negChain, [pubB64])).ok === true);
+  const recNeg = await recognizeTicket(readFileSync(ticketPath(neg, 1), "utf8"), negChain, [pubB64]);
+  check("N2 the mirrored paper's entry stays its first recording, under the old reading",
+    recNeg.ok === true && recNeg.position === 1 && recNeg.reading === "canonicalProjection" && recNeg.prevFieldsAgree === true,
+    JSON.stringify({ p: recNeg.position, r: recNeg.reading, w: recNeg.why }));
+  check("N3 the mirror is listed beside it as a byte-rule match, ref and all",
+    recNeg.matches.length === 2 && recNeg.matches[1].position === 3 && recNeg.matches[1].reading === "ticketFileBytes" && recNeg.matches[1].ref === "mirror:001" && negChain[2].contentSha256 === (await contentSha256(negTexts[0])),
+    JSON.stringify(recNeg.matches));
+  const recCtl = await recognizeTicket(readFileSync(ticketPath(neg, 2), "utf8"), negChain, [pubB64]);
+  check("N4 control: an unmirrored legacy paper is untouched — one match, projection reading",
+    recCtl.ok === true && recCtl.matches.length === 1 && recCtl.position === 2 && recCtl.reading === "canonicalProjection",
+    JSON.stringify({ m: recCtl.matches.length, p: recCtl.position, r: recCtl.reading }));
 } finally {
   rmSync(tmp, { recursive: true, force: true });
 }
