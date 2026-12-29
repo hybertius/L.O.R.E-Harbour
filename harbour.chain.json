@@ -1098,5 +1098,115 @@
     "pubKey": "MCowBQYDK2VwAyEAzQ3D5QNMlCwjxl40BM1gdLKrr13CQrFmwjjWE1Cj4uY=",
     "signature": "UTsgnI7z80SCptmmE8R8If3+eYvkdOP+D1h8KDXS4EW+T4/Hosp4waVPPvGYCJ9vSnX7Ahy1gLBDy/loSMjpBQ==",
     "linkDigest": "013a09101d0aaad4ec95a6d7879c20779540fb8100eb7b1e3c0df634b3f5ecec"
+  },
+  {
+    "schema": "acta-chain-link/1",
+    "kind": "entry-ticket",
+    "contentSha256": "aa8e0504b2754bf6a2bea9727bd92e142fffc8a33d24fc501cf63978a9803b1c",
+    "prevSha256": "013a09101d0aaad4ec95a6d7879c20779540fb8100eb7b1e3c0df634b3f5ecec",
+    "from": "L.O.R.E.-Harbour",
+    "ref": "plupp-001",
+    "pubKey": "MCowBQYDK2VwAyEAzQ3D5QNMlCwjxl40BM1gdLKrr13CQrFmwjjWE1Cj4uY=",
+    "signature": "66vkVV/AbeZ2zZTeK5Y2td4JQuMoftxJJpb/M8BHji9M2hnnzzdz4FRkEsne+VONcJu1oFQ9u7GYGMYldgXMBA==",
+    "linkDigest": "485e1fd799fd6276378cb0f9e59335d27f7c7f5acb3d0a806dadc2219bf0d91c"
+  },
+  {
+    "schema": "acta-chain-link/1",
+    "kind": "entry-ticket",
+    "contentSha256": "876e0f1f0ac36ffe99569ef18361069972024ebc4d48e5a314991bb2afd92c0b",
+    "prevSha256": "485e1fd799fd6276378cb0f9e59335d27f7c7f5acb3d0a806dadc2219bf0d91c",
+    "from": "L.O.R.E.-Harbour",
+    "ref": "plupp-002",
+    "pubKey": "MCowBQYDK2VwAyEAzQ3D5QNMlCwjxl40BM1gdLKrr13CQrFmwjjWE1Cj4uY=",
+    "signature": "PCX7kDIfJ+rPAENuKASLq+oBHea+oPTXwbirm3PYi+9zzu3flxM0WiWjVelsnJSQ2XJIDcVx5gmYMQAAnihjAw==",
+    "linkDigest": "3a3b95527c2d7da01a3205de7231230354ac190025658db3aca4c900edc1cb9c"
+  },
+  {
+    "schema": "acta-chain-link/1",
+    "kind": "entry-ticket",
+    "contentSha256": "dcdafd293846100589c905b086177a286567e546baca46d41cafa39a9c31aff9",
+    "prevSha256": "3a3b95527c2d7da01a3205de7231230354ac190025658db3aca4c900edc1cb9c",
+    "from": "L.O.R.E.-Harbour",
+    "ref": "plupp-003",
+    "pubKey": "MCowBQYDK2VwAyEAzQ3D5QNMlCwjxl40BM1gdLKrr13CQrFmwjjWE1Cj4uY=",
+    "signature": "KKKWV2nV6xl0YSyQDyoRVAkBOToCKY1/DaMQtb+r6zwXEEW1hgWjt45OstPzycQU6EYMFksEGgvFbVWq6fePCw==",
+    "linkDigest": "3bfb9af8d0718ab84eb11f5568da3301913bbbfc314cd97978866bfe8f2907e5"
+  },
+  {
+    "schema": "acta-chain-link/1",
+    "kind": "entry-ticket",
+    "contentSha256": "6516d03b2c15a1546d0b68969a0a9d0c381277f85f26e8f302ac67c97930592b",
+    "prevSha256": "3bfb9af8d0718ab84eb11f5568da3301913bbbfc314cd97978866bfe8f2907e5",
+    "from": "L.O.R.E.-Harbour",
+    "ref": "plupp-004",
+    "pubKey": "MCowBQYDK2VwAyEAzQ3D5QNMlCwjxl40BM1gdLKrr13CQrFmwjjWE1Cj4uY=",
+    "signature": "tqL+0ItZyYWDmu5jTXmg5tdxr4f4lW+ete6ZzhTu4qbb9K7ksLEwc6sXI8FcqMBCFyYPmSxgxC6iUvGHGkxODQ==",
+    "linkDigest": "0cce54ae389f1d1688ea04e7abb33cf78fe698338f2fd2b4e540360fa49c0523"
+  },
+  {
+    "schema": "acta-chain-link/1",
+    "kind": "entry-ticket",
+    "contentSha256": "57866f1353740182678a2d82c705e4c3c5e0da95799f16615c325bbf9e6fb659",
+    "prevSha256": "0cce54ae389f1d1688ea04e7abb33cf78fe698338f2fd2b4e540360fa49c0523",
+    "from": "L.O.R.E.-Harbour",
+    "ref": "plupp-005",
+    "pubKey": "MCowBQYDK2VwAyEAzQ3D5QNMlCwjxl40BM1gdLKrr13CQrFmwjjWE1Cj4uY=",
+    "signature": "z8ejdUF4Ab2GHvLkrsY9kxwCATtvSjtZJA9Cd25xvln9sy1TcYSrGdhrdXIokt8w1ABFJlrqFHLCy4oEi+upBg==",
+    "linkDigest": "9ea1ab40a0f4f495b6b1231a9bc0df9b233cbe6883bead614f6087b497a39afa"
+  },
+  {
+    "schema": "acta-chain-link/1",
+    "kind": "entry-ticket",
+    "contentSha256": "9368ba73d2f4aae67294cd7bcf3702c6b463ef184c3b29fec017b8e5831c6878",
+    "prevSha256": "9ea1ab40a0f4f495b6b1231a9bc0df9b233cbe6883bead614f6087b497a39afa",
+    "from": "L.O.R.E.-Harbour",
+    "ref": "plupp-006",
+    "pubKey": "MCowBQYDK2VwAyEAzQ3D5QNMlCwjxl40BM1gdLKrr13CQrFmwjjWE1Cj4uY=",
+    "signature": "y+HCS1EbbZJfbRvHhaWwnsRBluB9xPrKPClGmGXKeBsA7rnMYOgvM2F3gUGoIR30rkRzfv8idFDYVCJiHUnpBg==",
+    "linkDigest": "28672872d46c31ac857bc0542a01242bbed2a0d3bcf887cc7a223e43c814ca14"
+  },
+  {
+    "schema": "acta-chain-link/1",
+    "kind": "entry-ticket",
+    "contentSha256": "cbc54b224f9f1032210dbc0e008972cac18f4a15e8d677559ff358939d065748",
+    "prevSha256": "28672872d46c31ac857bc0542a01242bbed2a0d3bcf887cc7a223e43c814ca14",
+    "from": "L.O.R.E.-Harbour",
+    "ref": "plupp-007",
+    "pubKey": "MCowBQYDK2VwAyEAzQ3D5QNMlCwjxl40BM1gdLKrr13CQrFmwjjWE1Cj4uY=",
+    "signature": "f8sTLBIUyWsizbS/Q+DgimA3vH7IWOT6qknrWteAChNcNvOkL8Cizn/XCq3UjdNtHtOwuNkUtQmsHVoLuT7DBQ==",
+    "linkDigest": "13a362c71fdd160b65cacddbfb7a2c9c121b2a8b438adb66baf04a545eaff117"
+  },
+  {
+    "schema": "acta-chain-link/1",
+    "kind": "entry-ticket",
+    "contentSha256": "10f43e7311186c41729b2a2133d22f9ea639e7ae633e30c298cfd402e8be6aee",
+    "prevSha256": "13a362c71fdd160b65cacddbfb7a2c9c121b2a8b438adb66baf04a545eaff117",
+    "from": "L.O.R.E.-Harbour",
+    "ref": "plupp-008",
+    "pubKey": "MCowBQYDK2VwAyEAzQ3D5QNMlCwjxl40BM1gdLKrr13CQrFmwjjWE1Cj4uY=",
+    "signature": "D79JvekU+Qi9r9d6Utgx8CmvFKuSX4NlZmA9vP3JUYBh9mdY5DTqJdamME4KA2SKkI3A8M0VfUQIskfLrF1KBg==",
+    "linkDigest": "24961733dc51bf95df82135c4043c576f5d6c0b862668cf0a3b86e429c26a008"
+  },
+  {
+    "schema": "acta-chain-link/1",
+    "kind": "entry-ticket",
+    "contentSha256": "82cba5ffda1f910dd932ae8ba402613caab94e85659c3dc81d4a6f771d6c6c5b",
+    "prevSha256": "24961733dc51bf95df82135c4043c576f5d6c0b862668cf0a3b86e429c26a008",
+    "from": "L.O.R.E.-Harbour",
+    "ref": "plupp-009",
+    "pubKey": "MCowBQYDK2VwAyEAzQ3D5QNMlCwjxl40BM1gdLKrr13CQrFmwjjWE1Cj4uY=",
+    "signature": "uPQ4QlgENr1UPvdivCgLMJXSNTIOc0w3JZeiiPX2w6FfO2sGsFPnI9sOUR9Dd/fyWXQdOKtAVdVojguBu+jTAw==",
+    "linkDigest": "98b75d04e9390d11a632109dc45c499b447729f47858d5f62b8a5fd009b9cd76"
+  },
+  {
+    "schema": "acta-chain-link/1",
+    "kind": "entry-ticket",
+    "contentSha256": "a2f03fb4059147fd4e4970dea2cc710c02006b2304805f79bf2bf747a18a3c63",
+    "prevSha256": "98b75d04e9390d11a632109dc45c499b447729f47858d5f62b8a5fd009b9cd76",
+    "from": "L.O.R.E.-Harbour",
+    "ref": "plupp-010",
+    "pubKey": "MCowBQYDK2VwAyEAzQ3D5QNMlCwjxl40BM1gdLKrr13CQrFmwjjWE1Cj4uY=",
+    "signature": "wlCh+nZPkwkqtj2huJtOA3nplFOhqlJtuzssmKjbzzDapHAryv3Q8NlK/CkOkrAmYZonJJziKV0pMPyEa3etDQ==",
+    "linkDigest": "b41d6e902813ed29b56d0ad90f37be7caeb1dc37249307cae2b8aae96cbd9560"
   }
 ]
