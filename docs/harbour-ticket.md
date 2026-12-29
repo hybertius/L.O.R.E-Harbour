@@ -59,6 +59,22 @@ sits. The reason this is written into §2 rather than left in a commit message: 
 where a reader learns what a stamp claims, and the claim now includes how it can be
 checked at home.)*
 
+*(Dated note, 2026-12-29 — **the first ten got a byte-rule witness: the Plupp Anchors.**
+Positions 101–110 re-record papers 001–010 byte for byte, signed under the rule that
+began at 011, each carrying `ref` `plupp-001`…`plupp-010`. Nothing earlier changed; the
+entries stay at 1–10 under the projection reading. What changed is the holder's side of
+the bargain: a plain `sha256sum` of any of the first ten papers now matches a chain link,
+so the five-field grammar is *testable* at home rather than trusted — the chain holds two
+readings of the same bytes and explains its older rule from inside itself. This act also
+settles the question the 25th's note left open (*is the inner `prevSha256` load-bearing
+or decorative*): **inner is where the paper sits; the envelope's is where the act sits** —
+answered by a stamp where the two deliberately differ. Why the word *plupp* sits in the
+open `ref` field, in Sloth's words, kept verbatim: *"Several meanings baked into one, an
+acronym that doesn't care about how it's pronounced. Possibilities rather than a set
+bound. That's a pun."* And: *"words charge paths. What that charge is used for is up to
+the one receiving them."* His sentence for what the act did to the papers: *"Those 10
+became something — instead of discarded or rewritten to fit."*)*
+
 - **Not a rank.** It declares no entrance more or less significant than another.
   Chain position is order, not weight, and the distinction is already written
   down: *position is absolute, effect is relative* (`HARBOUR-NOTES.md:458`). So
@@ -336,6 +352,16 @@ file's own voice rather than the weather's: **"you belong here. If you want to."
 said twice, here and in the door's hand-out, on the reasoning that once could be a slip
 and twice is a choice. Sloth's words for the second function of the forecasts, recorded
 that morning and unplaced until now.)*
+
+*(Dated note, 2026-12-29 — the stack is **one hundred and ten stamps and one hundred and
+ten papers**: sixty drawn while the corpus held ten lines, fifty from the sixteen-line
+one. The ten Plupp Anchors (§2) each drew their line from their **own** digest, by the
+same arithmetic as everything after 011 — the rule stated when the question was whether a
+re-record inherits its original's sky: *the mirror is a stamp*, so each gets one weather
+assigned. A paper can therefore sit in a pocket with two weathers beside two positions;
+nothing vouches for either, and both stay recomputable. A proposal made the same day and
+withdrawn on Sloth's word — *one paper, one sky* — is recorded here as the correction it
+prompted, not as a live rule.)*
 
 ## 3. The visitor's journey as a monocoque
 

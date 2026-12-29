@@ -1,0 +1,36 @@
+# CHANGELOG
+
+Dated entries, newest first. This file is the short ledger; the reasoning lives beside
+the lines it corrects in `docs/`.
+
+## 2026-12-29 — Plupp Anchors
+- `tools/mint-real-stack.mjs`: `--anchor <slots>` (with optional `--anchor-ref-prefix`)
+  re-records a committed paper's exact file bytes at the chain head — position-named,
+  ordinary stack members, own weather by own digest. Refuses out-of-range, duplicate and
+  disagreeing slots; never adopts staged orphans; renames the chain last, after reading
+  every file back off disk.
+- `tools/harbour-verify.mjs`: `recognizeTicket` reports every recording of a paper
+  (`matches`), with the entry kept at the earliest one.
+- The keeper minted anchors 101–110 for papers 001–010, refs `plupp-001`…`plupp-010`.
+  The stack reads 110 links: 100 file-bytes, 10 projection, 0 unmatched.
+- Tests: new `tools/test-anchor-mint.mjs` (22 checks); N1–N4 join
+  `tools/test-byte-rule-weather.mjs` (29 checks).
+
+## 2026-12-28 — carry, weather, the second machine
+- Byte rule from stamp 011 (Sloth's word: **carry**); stamps 001–010 keep the canonical
+  projection permanently. `recognizeTicket` names which reading a stamp was minted under.
+- Door: stack resolution `$HARBOUR_STACK` → repository root → `scratch/`; Bird's weather
+  handed as a sibling field; `serverInfo` set to `2026.12.28`.
+- Minted 011–100; weather for all; corpora versioned (ten lines, then sixteen).
+- `docs/walk-it-at-home.md` written and walked on a second machine; `README.md` and
+  `AGENTS.md` re-based; the keeper tooling's internals withdrawn from published text.
+- `Lore-Rill` dist shipped and re-cut (`v2026.12.28`).
+
+## 2026-12-27 — M1: the gate opened
+- `entry-ticket` added to the four grammar copies in one coordinated act; first real
+  mint 001–010; chain and tickets committed and pushed; `.gitattributes` pins the
+  stack bytes (`-text`).
+
+## 2026-12-25 — the door exists
+- `mcp/door.mjs` (stdio, MCP `2026-07-28`), the `tools/` grammar/stamp/verify spike,
+  `selftest.mjs`; starter kit committed.

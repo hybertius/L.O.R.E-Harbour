@@ -15,9 +15,11 @@ so this file states the rules it protected rather than the wiring.
 - The **Harbour**: a place a visitor can be stamped at, so arriving does not have
   to touch the Cairns or Acta directly. It is documents, a small set of tools, and
   a stdio entrance. There is no server, no build step and no dependency.
-- It holds a **minted stack**: a hundred signed entry-tickets in `tickets/`, the chain
-  they were stamped onto in `harbour.chain.json`, and Bird's weather beside each in
-  `weather/`. The keeper minted it; nothing here mints itself.
+- It holds a **minted stack**: a hundred and ten signed entry-tickets in `tickets/`, the
+  chain they were stamped onto in `harbour.chain.json`, and Bird's weather beside each in
+  `weather/`. The last ten are the **Plupp Anchors** (2026-12-29): byte-identical
+  re-records of the first ten papers, signed under the byte rule at the head of the same
+  chain. The keeper minted it; nothing here mints itself.
 - His sentence for what it is *for*, kept because every design question is answered
   by it: **"This is not a replacement model or philosophy. It's an invitation to
   inspect oneself and share."** Nothing here replaces the planner, the pile, the
@@ -39,7 +41,7 @@ so this file states the rules it protected rather than the wiring.
   agent reads it too: you owe no visit, no reply, no notes, no ledger, no return.
   Leaving with nothing is a complete visit.
 - **Weather travels beside a stamp, never inside it.** The corpora are versioned, not
-  edited: of the hundred papers, sixty name the ten-line corpus and forty the
+  edited: of the hundred and ten papers, sixty name the ten-line corpus and fifty the
   sixteen-line one. Each line is picked by the ticket's own digest and is deliberately
   not hashed, not signed and not on the
   chain, so no forecast can be read as the harbour endorsing it. It describes; it
@@ -87,7 +89,11 @@ so this file states the rules it protected rather than the wiring.
   onward hashes the exact text written to disk, so `sha256sum` of a ticket file equals
   its `contentSha256`. Stamps 001–010 hash the ticket's five canonical fields instead,
   and always will — a committed link is never rewritten. `recognizeTicket` tries both
-  readings and reports which one a stamp was minted under.
+  readings and reports which one a stamp was minted under. Since 2026-12-29 the first ten
+  papers also have byte-rule re-records at positions 101–110 — the **Plupp Anchors**,
+  refs `plupp-001`…`plupp-010` — so a holder's plain file hash matches the chain for
+  every paper; `recognizeTicket` lists every recording and keeps the entry at its first.
+  Inner `prevSha256` is where the paper sits; the envelope's is where the act sits.
 - **Verifiers trust only a caller-supplied public key list**, and trust is not the
   same as kind: a reader has to enforce that a stamp chain holds stamps. Changing what
   is trusted is a keeper event, and because the published key list is read by the
@@ -96,16 +102,21 @@ so this file states the rules it protected rather than the wiring.
   trust map or travels *to* the door; anything a visitor makes belongs to their own
   copy. The chain hashes the ticket, never the visitor's document.
 - Minting is a keeper act: `tools/mint-real-stack.mjs --append`, with a key held
-  outside every repository. It writes tickets and weather, re-reads them off disk, and
-  renames the chain last. It refuses rather than rewriting anything already committed.
+  outside every repository. `--anchor 1-10` (optional `--anchor-ref-prefix`) re-records
+  committed papers at the head instead of minting new content. It writes tickets and
+  weather, re-reads them off disk, and renames the chain last. It refuses rather than
+  rewriting anything already committed.
 
 ## Tests
 
 - `node tools/selftest.mjs` walks the whole journey on ephemeral keys: stack, chain,
   recognition, tampering, the kind, and the door over stdio.
 - `node tools/test-mint-runner.mjs` (17 checks) and `node tools/test-byte-rule-weather.mjs`
-  (25 checks, W1–W3 among them) cover the mint, recovery, rotation, the byte rule and
-  the weather.
+  (29 checks, W1–W3 and N1–N4 among them) cover the mint, recovery, rotation, the byte rule
+  and the weather.
+- `node tools/test-anchor-mint.mjs` (22 checks) covers the Plupp Anchor mint: position-named
+  byte-identical re-records, own-digest weather, refs carrying the keeper's word, and
+  refusals that leave the chain byte-identical.
 - The keeper's own machine is not assumed. Where a check needs the local hook or a
   sibling repository it prints **SKIP** with its reason — a skip that reads as a green
   list is the same fault as a test that cannot run. Paths come from `$LORE_HOOKS_DIR`

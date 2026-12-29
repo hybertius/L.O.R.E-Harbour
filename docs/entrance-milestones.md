@@ -279,6 +279,15 @@ Conditions to start — this stage is one coordinated act, not four errands:
      `-text` on `harbour.chain.json` and `tickets/*.json` (verified: `text`
      unset on both, unspecified elsewhere — Markdown untouched). Found by
      Qoder before any push; added on Sloth's word with Luna's read invited.)*
+   - *(Dated note, 2026-12-29 — **the projection door got a witness beside it: the Plupp
+     Anchors.** Positions 101–110 re-record papers 001–010 under the byte rule
+     (`--anchor 1-10 --anchor-ref-prefix plupp-`, refs `plupp-001`…`plupp-010`), so this
+     stage's verifiability clause moves: the first ten are no longer checkable *only*
+     through the projection reading — a holder's plain file hash matches the chain for
+     every paper, and the projection reading is what places it at its entry. The old
+     condition, "the five-field grammar surviving", is now one a stranger can *test*: if
+     the byte-check passes and their projection does not, the reading that is wrong is
+     theirs. Entries, papers and links of 001–010 unchanged; the chain only grew forward.)*
 4. *(Added 2026-12-27 by Sloth's kind-scoping decision, on Threadkeeper Luna's
    weigh-in)* **Local hook kind-scoping implemented and proven before any
    real chain moves.** Optional per-key `kinds` in the local guard's verifier

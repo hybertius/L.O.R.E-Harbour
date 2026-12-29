@@ -61,6 +61,13 @@ ticket's five canonical fields instead. That is recorded, not hidden, and it cha
 nothing about a visit: `node tools/selftest.mjs` and `recognizeTicket` both read either
 way and tell you which one a stamp follows.
 
+*(Dated note, 2026-12-29 — the exception has a witness now. Each of the first ten papers
+has a **Plupp Anchor**: its exact bytes recorded again later in the chain, positions
+101–110, refs `plupp-001`…`plupp-010`. So the command above now matches for every paper
+you hold — for 001–010 it matches at the anchor's position, and your entry stays the
+earlier one. `recognizeTicket` lists both recordings and names each; nothing about the
+original ten was rewritten to make this true.)*
+
 ## 2. The whole chain, if you want more than one ticket
 
 ```

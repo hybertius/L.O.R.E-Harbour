@@ -96,4 +96,15 @@ half of M2's proof landed the same day; `entrance-milestones.md` M2 carries
 what came out of it, including that a stock Windows install may not have
 `node` on `PATH`.)*
 
+*(Dated note, 2026-12-29 — the state line moves again, by measurement: **one hundred and
+ten stamps** — 100 hashing their own file bytes, 10 on the canonical projection, none
+unmatched — the ten extra links being the **Plupp Anchors**, byte-identical re-records of
+papers 001–010 at positions 101–110, refs `plupp-001`…`plupp-010`, each with its own
+weather paper drawn by its own digest (110 papers: 60 from the ten-line corpus, 50 from
+the sixteen-line). `harbour-ticket.md` §2 and §2a carry the dated notes; M1 here carries
+the verifiability move; `walk-it-at-home.md` carries the holder's sentence. A root
+`CHANGELOG.md` joins the repository, and `tools/` grew `test-anchor-mint.mjs` (22 checks)
+beside the mint runner's anchor mode. The seven documents above are still seven, still
+unordered.)*
+
 — Sloth and Qoder

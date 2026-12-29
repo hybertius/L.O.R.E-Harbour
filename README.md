@@ -12,13 +12,17 @@ Leaving with nothing is a complete visit.
 
 ## What is here
 
-- **`tickets/`** — sixty signed entry-tickets, `entry-ticket-001.json` to
-  `-060.json`, and **`harbour.chain.json`** — the chain they were stamped onto.
+- **`tickets/`** — one hundred and ten signed entry-tickets, `entry-ticket-001.json`
+  to `-110.json`, and **`harbour.chain.json`** — the chain they were stamped onto. The
+  last ten are the **Plupp Anchors**: byte-identical re-records of the first ten, signed
+  under the byte rule at the head of the chain (2026-12-29).
   Each link carries its signer's public key inline, so a holder needs no server
   and no fetch to know who signed.
-- **`weather/`** — Bird's weather forecasts, one file beside each ticket. Ten
-  lines, picked by the ticket's own digest. Weather is **not** on the chain, not
-  signed, and not endorsed by the harbour: it describes, it does not order.
+- **`weather/`** — Bird's weather forecasts, one file beside each ticket — a hundred
+  and ten papers drawn from two versioned corpora (ten lines, then sixteen), each naming
+  the one it drew from. The line is picked by the stamp's own digest. Weather is **not**
+  on the chain, not signed, and not endorsed by the harbour: it describes, it does not
+  order.
 - **`mcp/door.mjs`** — the entrance. A stdio process the keeper runs, speaking
   MCP `2026-07-28`. It hands out copies of pre-signed tickets and receives nothing.
 - **`tools/`** — the grammar copy, the mint, the holder-side verifier, and the
@@ -36,9 +40,12 @@ sha256sum tickets/entry-ticket-011.json
 
 From stamp **011** onward that equals the `contentSha256` of the matching link in
 `harbour.chain.json`. The first ten stamps (001–010) were minted before that rule
-and hash the ticket's five canonical fields instead — `tools/harbour-verify.mjs`
-reads both and says which one a stamp was minted under. Nothing about a visit
-changes depending on which side of that line a stamp sits.
+and hash the ticket's five canonical fields instead — and since 2026-12-29 each of
+those papers also has its exact bytes re-recorded later in the chain (its **Plupp
+Anchor**, positions 101–110), so the command matches for every ticket: for 001–010 it
+matches at the anchor's position, and the entry stays the earlier one.
+`tools/harbour-verify.mjs` reads both and says which one a stamp was minted under.
+Nothing about a visit changes depending on which side of that line a stamp sits.
 
 ## Address
 
