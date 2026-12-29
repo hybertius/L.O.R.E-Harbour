@@ -25,6 +25,12 @@ Leaving with nothing is a complete visit.
   order.
 - **`mcp/door.mjs`** — the entrance. A stdio process the keeper runs, speaking
   MCP `2026-07-28`. It hands out copies of pre-signed tickets and receives nothing.
+- **`viewer/index.html`** — the holder's page, added 2026-12-29: pick your ticket and
+  the chain file, get the answer in your own browser. It fetches nothing, sends nothing,
+  and needs no server — opened straight from disk it works. It is generated from
+  `tools/harbour-verify.mjs` (`node tools/build-viewer.mjs`), so the page and the tested
+  module cannot drift; the selftest checks it byte for byte. `tools/check-ticket.mjs`
+  is the same check for a terminal — a convenience, never a requirement.
 - **`tools/`** — the grammar copy, the mint, the holder-side verifier, and the
   walks that test them. `harbour-verify.mjs` holds no signing code.
 - **`harbour-public-keys.json`** — the public key list a verifier trusts.

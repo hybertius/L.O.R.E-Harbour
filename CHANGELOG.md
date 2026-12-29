@@ -4,6 +4,10 @@ Dated entries, newest first. This file is the short ledger; the reasoning lives 
 the lines it corrects in `docs/`.
 
 ## 2026-12-29 — Plupp Anchors
+- `viewer/index.html`: the holder's page (M2.3) — self-contained, works from `file://`,
+  fetches nothing; generated from `tools/harbour-verify.mjs` by `tools/build-viewer.mjs`,
+  with a drift check in the selftest (section I). `tools/check-ticket.mjs` is the same
+  check as an optional CLI. `.gitattributes` pins the built page's bytes.
 - `tools/mint-real-stack.mjs`: `--anchor <slots>` (with optional `--anchor-ref-prefix`)
   re-records a committed paper's exact file bytes at the chain head — position-named,
   ordinary stack members, own weather by own digest. Refuses out-of-range, duplicate and

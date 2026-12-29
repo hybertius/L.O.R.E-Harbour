@@ -76,6 +76,10 @@ so this file states the rules it protected rather than the wiring.
 - The door is `mcp/door.mjs`, a stdio process the keeper runs. It is the only thing
   here that speaks MCP; the tickets and the chain are plain files and leave identically
   through any transport.
+- `viewer/index.html` is the holder's page — generated from `tools/harbour-verify.mjs`
+  by `tools/build-viewer.mjs`, self-contained, works from `file://` (no fetch, no server).
+  `tools/check-ticket.mjs` is the same check as a CLI, optional by design. The selftest
+  rebuilds the page and compares bytes, so page and module cannot drift.
 
 ## Chain links (`acta-chain-link/1`)
 
@@ -110,7 +114,9 @@ so this file states the rules it protected rather than the wiring.
 ## Tests
 
 - `node tools/selftest.mjs` walks the whole journey on ephemeral keys: stack, chain,
-  recognition, tampering, the kind, and the door over stdio.
+  recognition, tampering, the kind, the door over stdio, and the holder's page and CLI
+  (section I: the committed viewer equals a fresh build; `check-ticket` recognizes and
+  refuses as it should).
 - `node tools/test-mint-runner.mjs` (17 checks) and `node tools/test-byte-rule-weather.mjs`
   (29 checks, W1–W3 and N1–N4 among them) cover the mint, recovery, rotation, the byte rule
   and the weather.
@@ -155,6 +161,9 @@ so this file states the rules it protected rather than the wiring.
 ## Open, in order of cost to change
 
 1. Whether a served site ever gets an address. Pages is off; the repository is public.
+   *(2026-12-29: the holder's page is ready to serve — switching Pages on would give
+   `viewer/index.html` an address at `hybertius.github.io`; the file works from disk
+   meanwhile, which is the point of it being self-contained.)*
 2. Which copy is canonical for a trust map, and whether the log-chain payload field
    (`ref`, `note`, or `ref` kept for prose) is settled.
 3. Whether a returning ticket is a credential or a bookmark — draft v0 already answers

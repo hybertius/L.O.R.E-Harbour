@@ -1,11 +1,13 @@
 // Journey walk for the coding pass. Run: node tools/selftest.mjs
 // One stack source: tools/pre-sign-stack.mjs writes scratch/ with an ephemeral
 // key; the checks below, the door, and the pocketed files all read the same bytes.
-// Every sibling file is imported or read, never written. Exits 0 when all pass.
+// Every sibling file is imported or read, never written - the one exception is
+// section I, which stages a tampered copy under scratch/ and deletes it again.
+// Exits 0 when all pass.
 
 import { spawnSync, spawn } from "node:child_process";
 import { createHash } from "node:crypto";
-import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
@@ -211,6 +213,28 @@ check("G9 default door (no HARBOUR_STACK) hands the committed stack's first stam
 // --- H. the ticket is not an Acta backup, by shape (parseBackup gate at app.js:459)
 const ticketText = JSON.stringify(tickets[0]);
 check("H1 entry-ticket carries no backup envelope (no format field)", tickets[0].format === undefined && !ticketText.includes("acta-diurna-backup") && !ticketText.includes("acta-diurna-writing"));
+
+// --- I. the holder's page and CLI are the module, not copies that can drift
+const builtViewer = spawnSync(process.execPath, [localPath(new URL("tools/build-viewer.mjs", repo)), "--stdout"], { encoding: "utf8" });
+const committedViewer = readFileSync(new URL("viewer/index.html", repo), "utf8").replace(/\r\n/g, "\n");
+check("I1 viewer/index.html is exactly what the generator builds from the module",
+  builtViewer.status === 0 && builtViewer.stdout.replace(/\r\n/g, "\n") === committedViewer,
+  builtViewer.status === 0 ? `built ${builtViewer.stdout.length} bytes vs committed ${committedViewer.length}` : (builtViewer.stderr || "").slice(0, 160));
+
+const cli2 = spawnSync(process.execPath, [localPath(new URL("tools/check-ticket.mjs", repo)),
+  localPath(new URL("scratch/tickets/entry-ticket-002.json", repo)),
+  "--chain", localPath(new URL("scratch/harbour.chain.json", repo)),
+  "--keys", localPath(new URL("scratch/keys-file-absent-for-this-check.json", repo))], { encoding: "utf8", cwd: localPath(repo) });
+check("I2 check-ticket recognizes a scratch paper (self-consistent mode, position 2)",
+  cli2.status === 0 && cli2.stdout.includes("entry: position 2"), (cli2.stdout || cli2.stderr || "").slice(0, 160));
+
+const tamperedPath = localPath(new URL("scratch/tickets/tampered-check.json", repo));
+writeFileSync(tamperedPath, readFileSync(new URL("scratch/tickets/entry-ticket-002.json", repo), "utf8").replace("L.O.R.E-Harbour", "L.O.R.E-Harbour."));
+const cliBad = spawnSync(process.execPath, [localPath(new URL("tools/check-ticket.mjs", repo)),
+  tamperedPath, "--chain", localPath(new URL("scratch/harbour.chain.json", repo)),
+  "--keys", localPath(new URL("scratch/keys-file-absent-for-this-check.json", repo))], { encoding: "utf8", cwd: localPath(repo) });
+rmSync(tamperedPath, { force: true });
+check("I3 check-ticket exits 1 on an altered paper", cliBad.status === 1 && cliBad.stdout.includes("not recognised"), `exit ${cliBad.status}`);
 
 console.log(failures === 0 ? `\nAll checks passed.${skipped ? ` (${skipped} skipped, stated above)` : ""}` : `\n${failures} check(s) failed.${skipped ? ` ${skipped} skipped.` : ""}`);
 process.exit(failures === 0 ? 0 : 1);

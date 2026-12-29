@@ -31,6 +31,11 @@ resolve.
 
 ## 1. One file, one digest
 
+**Or skip the terminal entirely:** open `viewer/index.html` in a browser — double-click
+works, it needs no server and contacts nothing — and pick your ticket and the chain file.
+The page is the same code the harbour's own tests run, and it says what it checked.
+The commands below are for when a terminal is closer to hand.
+
 Print the digest of the ticket as it sits on your disk.
 
 **PowerShell:**

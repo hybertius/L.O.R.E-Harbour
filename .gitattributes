@@ -4,3 +4,4 @@
 # break the holder's own verification of the newer stamps.
 harbour.chain.json -text
 tickets/*.json -text
+viewer/index.html -text
