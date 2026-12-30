@@ -40,9 +40,10 @@ Leaving with nothing is a complete visit.
 - **`.mcp.json`** — the house register: a declared client entry, so an MCP client
   opening this repository can offer the door without instructions. It is read from the
   clone, not fetched from the site — Pages does not serve dotfiles, and the register
-  names the door rather than being it. 
-  2026-12-30 Addendum: 200 response rather than 404 on the .mcp.json in the repo. 
+  names the door rather than being it.
+  2026-12-30 Addendum: 200 response rather than 404 on the .mcp.json in the repo.
   "Always will" was absolute in the commit message - which plainly doesn't match the outcome anymore.
+  “GitHub Pages now serves `.mcp.json` with HTTP 200. We previously observed a 404 at the same URL.”
   It needs `node` on `PATH`; when it is not (common on stock Windows), the full-path note in
   [docs/walk-it-at-home.md](docs/walk-it-at-home.md) applies. A sign, not an
   obligation — the files are the harbour either way.
