@@ -12,6 +12,16 @@ Leaving with nothing is a complete visit.
 
 ## What is here
 
+- **[`index.html`](index.html)** — two bells, one visit. Captain C.'s *Take a ticket*
+  opens [001 and 101](take-ticket.html) even with scripts off. Greg's *Surprise me*
+  picks a chain position in the browser, with its partner beside it if paired.
+  Each position keeps its own download and Bird's weather. Repeated weather is welcome.
+  The picture is picked as the page is made. Load it again to see another.
+  Both hand tickets that save straight from disk: the bytes travel inside the page. The
+  chain and the key list in the fold are ordinary links, so take those from the served
+  address or from a clone. Saving anything is optional.
+  After the stack or weather changes, run `node tools/build-doorbell.mjs` to refresh
+  the page. Use `node tools/build-doorbell.mjs --check` to check it without writing.
 - **`tickets/`** — one hundred and ten signed entry-tickets, `entry-ticket-001.json`
   to `-110.json`, and **`harbour.chain.json`** — the chain they were stamped onto. The
   last ten are the **Plupp Anchors**: byte-identical re-records of the first ten, signed

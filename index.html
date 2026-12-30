@@ -23,12 +23,43 @@ a { color: #47634f; }
 }
 code { font-family: ui-monospace, Consolas, monospace; font-size: 0.9em; }
 footer { margin-top: 3rem; font-size: 0.85rem; opacity: 0.8; }
+.bells { display: flex; flex-wrap: wrap; gap: 1rem; margin: 1.4rem 0; }
+.bell { display: flex; flex: 1 1 12rem; align-items: center; gap: .85rem;
+        border: 1px solid currentColor; border-radius: .6rem; padding: .8rem 1rem;
+        text-decoration: none; line-height: 1.4; }
+.bell[hidden] { display: none; }
+.bell svg { flex: none; width: 2rem; height: 2rem; }
+.bell strong { display: block; font-size: 1.1rem; }
+.bell:hover strong { text-decoration: underline; }
+.bell:focus-visible { outline: 3px solid currentColor; outline-offset: 4px; }
 </style>
 </head>
 <body>
 <h1>The Harbour</h1>
 <p class="lede">A place a visitor can be stamped at. The door receives nothing — and this
 page fetches nothing about you, sends nothing, and remembers nothing when you close it.</p>
+
+<!-- Captain C.'s public welcome and Greg's local draw share the same door. -->
+<div class="bells">
+  <a class="bell" href="take-ticket.html">
+    <svg viewBox="0 0 32 32" aria-hidden="true">
+      <path id="brass" fill="#edc578" stroke="#805821" stroke-width="1.6" stroke-linejoin="round"
+        d="M14 6V4a2 2 0 0 1 4 0v2c10 2 5 12 10 16v2H4v-2C9 18 4 8 14 6ZM13 26a3 3 0 0 0 6 0Z"/>
+    </svg>
+    <span><strong>Take a ticket</strong>001 and 101, for everyone</span>
+  </a>
+  <a class="bell" id="surprise" href="take-ticket.html#surprise" hidden>
+    <svg viewBox="0 0 32 32" aria-hidden="true">
+      <use href="#brass"/>
+      <path d="M3 15q0-5 4-8M29 15q0-5-4-8" fill="none" stroke="currentColor"
+        stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <span><strong>Surprise me</strong>Let the bell pick a stamp</span>
+  </a>
+</div>
+<script>document.getElementById("surprise").hidden = false;</script>
+<p>Both bells offer tickets signed before you arrived. Take a look or simply walk on.
+Your visit is complete either way.</p>
 
 <h2>What is here</h2>
 <ul>
