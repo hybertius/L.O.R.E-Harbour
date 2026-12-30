@@ -5,3 +5,4 @@
 harbour.chain.json -text
 tickets/*.json -text
 viewer/index.html -text
+weather/*.md -text
